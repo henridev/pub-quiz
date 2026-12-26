@@ -1,6 +1,6 @@
 # First to a full pint
 
-A live pub quiz. Everyone answers on their own phone and everyone who is right scores, with a bonus for the fastest.
+A live pub quiz. Everyone answers on their own phone and everyone who is right scores.
 
 Play: https://henridev.github.io/pub-quiz/
 
