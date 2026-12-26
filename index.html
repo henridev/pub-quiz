@@ -6,7 +6,7 @@
 <meta property="og:description" content="Join the table and answer on your own phone.">
 <meta name="theme-color" content="#560b18">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Rubik:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Rubik:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:dark;--bg:#7d1526;--deep:#560b18;--ink:#fff6e4;--gold:#ffc233;--dark:#2c0810}
 *{box-sizing:border-box;min-width:0}
@@ -2614,33 +2614,45 @@ setInterval(()=>{tick();const g=mode==='many'&&me.on&&game();if(!g)return;const 
 /* Live link between phones: a star of WebRTC data channels with the host in the middle.
    PeerJS's free public server only introduces the phones to each other. */
 const openRoom=(code,host,onPeers,onNote)=>{
-  const ID='full-pint-quiz-'+code,all=new Map([['self',{}]]),lines=new Map();let peer,line,dead=false,heard=Date.now(),timer,retry;
+  const ID='full-pint-quiz-'+code,all=new Map([['self',{}]]),lines=new Map();let peer,line,dead=false,heard=Date.now(),last=Date.now(),hid=0,timer,retry;
   const fire=()=>onPeers([...all].map(([p,x])=>({peer:p,presence:x,sameTab:p==='self',isMe:p==='self'})));
   const put=(c,x)=>{try{if(c?.open)c.send(x)}catch{}};
-  const again=ms=>{clearTimeout(retry);if(!dead)retry=setTimeout(start,ms)};
-  const dial=()=>{line=peer.connect(ID,{reliable:true,serialization:'json'});const l=line;
-    l.on('open',()=>{heard=Date.now();onNote('');put(l,{s:all.get('self')})});
-    l.on('data',d=>{heard=Date.now();if(l===line&&d&&d.s&&typeof d.s==='object'){all.set('host',d.s);fire()}});
-    l.on('close',()=>{if(l===line&&!dead){onNote('Lost the host. Reconnecting…');again(1500)}})};
+  const later=(f,ms)=>{clearTimeout(retry);if(!dead)retry=setTimeout(f,ms)};
+  // A guest keeps its server connection and just dials the host again, which is much quicker than starting over.
+  const dial=()=>{if(dead)return;if(!peer||peer.destroyed||!peer.open){start();return}
+    const old=line;line=null;try{old?.close()}catch{}
+    const l=line=peer.connect(ID,{reliable:true,serialization:'json'});if(!l){later(start,1000);return}
+    heard=Date.now();later(()=>{if(l===line&&!l.open){onNote('Still reaching the host\'s phone. If it stays stuck, turn off wifi and use mobile data.');dial()}},8000);
+    l.on('open',()=>{if(l!==line)return;clearTimeout(retry);heard=Date.now();onNote('');put(l,{s:all.get('self')})});
+    l.on('data',d=>{if(l!==line)return;heard=Date.now();if(d&&d.s&&typeof d.s==='object'){all.set('host',d.s);fire()}});
+    l.on('close',()=>{if(l===line&&!dead){onNote('Lost the host. Reconnecting…');later(dial,500)}})};
   const accept=c=>{if(lines.size>=20){c.close();return}
     c.on('open',()=>{lines.set(c.peer,{c,t:Date.now()});put(c,{s:all.get('self')})});
-    c.on('data',d=>{const l=lines.get(c.peer);if(l)l.t=Date.now();if(d&&d.s&&typeof d.s==='object'){all.set(c.peer,d.s);fire()}});
-    c.on('close',()=>{lines.delete(c.peer);all.delete(c.peer);fire()})};
-  const start=()=>{if(dead)return;try{peer?.destroy()}catch{}heard=Date.now();
-    const p=peer=host?new Peer(ID,window.PEER_OPTS||{}):new Peer(window.PEER_OPTS||{});
-    p.on('open',()=>{if(host)onNote('');else dial()});if(host)p.on('connection',accept);
-    p.on('disconnected',()=>{if(!dead&&p===peer&&!p.destroyed)setTimeout(()=>{if(p===peer&&!p.destroyed&&p.disconnected)p.reconnect()},1500)});
+    c.on('data',d=>{const l=lines.get(c.peer);if(l?.c!==c)return;l.t=Date.now();if(d&&d.s&&typeof d.s==='object'){all.set(c.peer,d.s);fire()}});
+    c.on('close',()=>{if(lines.get(c.peer)?.c!==c)return;lines.delete(c.peer);all.delete(c.peer);fire()})};
+  const start=()=>{if(dead)return;clearTimeout(retry);const was=peer;peer=null;line=null;try{was?.destroy()}catch{}heard=Date.now();
+    const p=peer=new Peer(host?ID:'fpq-'+Math.random().toString(36).slice(2)+Date.now().toString(36),window.PEER_OPTS||{});
+    if(!host)later(()=>{if(p===peer&&!p.open){onNote('The connection is slow. Trying again…');start()}},8000);
+    p.on('open',()=>{if(p!==peer)return;if(host)onNote('');else if(!line)dial()});if(host)p.on('connection',accept);
+    p.on('disconnected',()=>{if(!dead&&p===peer&&!p.destroyed)setTimeout(()=>{if(p===peer&&!p.destroyed&&p.disconnected)p.reconnect()},500)});
     p.on('error',e=>{if(dead||p!==peer)return;
-      if(e.type==='peer-unavailable'){onNote('No table with that code yet. Still trying…');again(3000)}
-      else if(host&&lines.size)return;
-      else{onNote(e.type==='unavailable-id'?'Reopening your table…':'Connection trouble. Still trying…');again(3000)}})};
-  timer=setInterval(()=>{const now=Date.now();
+      if(e.type==='peer-unavailable'){onNote('Waiting for the host\'s phone. Ask them to open the game.');later(dial,1000)}
+      else if(lines.size||line?.open)return;
+      else{onNote(e.type==='unavailable-id'?'Reopening your table…':'Connection trouble. Still trying…');later(start,1500)}})};
+  // Phones freeze a page while you're in another app (such as sending the link), and the table drops off the
+  // server without the page noticing. So register the table again the moment the host comes back.
+  const wake=()=>{if(dead)return;if(document.visibilityState==='hidden'){hid=Date.now();return}
+    if(!hid)return;hid=0;for(const l of lines.values())l.t=Date.now();
+    if(host){if(peer&&!peer.destroyed){peer.disconnect();peer.reconnect()}else start()}
+    else{heard=Date.now()-7000;put(line,{h:1});if(!line?.open)dial()}};
+  document.addEventListener('visibilitychange',wake);
+  timer=setInterval(()=>{const now=Date.now();if(now-last>6000){for(const l of lines.values())l.t=now;heard=now-5000}last=now;
     if(host)for(const [id,l] of lines){put(l.c,{h:1});if(now-l.t>12e3){lines.delete(id);all.delete(id);l.c.close();fire()}}
-    else{put(line,{h:1});if(now-heard>12e3){onNote('Reconnecting…');start()}}},3000);
+    else if(line?.open){put(line,{h:1});if(now-heard>10e3){onNote('Reconnecting…');dial()}}},2000);
   start();
   return{presence:async o=>{const x={...all.get('self')};for(const k in o)if(o[k]===null)delete x[k];else x[k]=JSON.parse(JSON.stringify(o[k]));all.set('self',x);
       if(host)for(const l of lines.values())put(l.c,{s:x});else put(line,{s:x});fire()},
-    close(){dead=true;clearInterval(timer);clearTimeout(retry);try{peer.destroy()}catch{}}}};
+    close(){dead=true;document.removeEventListener('visibilitychange',wake);clearInterval(timer);clearTimeout(retry);try{peer.destroy()}catch{}}}};
 let lock=null;const awake=async()=>{try{if(me.on&&document.visibilityState==='visible')lock=await navigator.wakeLock?.request('screen')}catch{}};
 document.addEventListener('visibilitychange',awake);
 const connect=()=>{room?.close();peers=[];awake();let first=true,mineRoom;
