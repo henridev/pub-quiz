@@ -52,6 +52,8 @@ main{padding:18px 16px 24px;display:grid;gap:16px;align-content:start;flex:1}
 main>input{background:var(--ink);color:var(--dark);padding:8px 14px;font-weight:500;width:100%}button:disabled{cursor:default}.go:disabled{opacity:.5}
 .qr{background:#fff;border-radius:12px;padding:10px;width:min(210px,60vw);margin:auto}.qr svg{display:block;width:100%;height:auto}
 .code{font:400 40px/1 Chango,Rubik,sans-serif;color:var(--gold);letter-spacing:.08em;text-align:center}#code{text-transform:uppercase}
+.nl{display:block;font-weight:400;font-size:.82em;line-height:1.3;opacity:.78}h2+.nl{font-size:18px;opacity:1;margin-top:-8px;color:#ffe3b0}.yes .nl,.mine .nl{opacity:.9}
+.hard{display:inline-block;background:var(--gold);color:var(--dark);border-radius:6px;padding:2px 8px;font-size:14px;font-weight:700;justify-self:start}
 .note{background:var(--deep);border-radius:12px;padding:14px 16px}
 .clock{font:400 84px/1 Chango,Rubik,sans-serif;color:var(--gold);text-align:center;font-variant-numeric:tabular-nums}
 .foot{display:flex;justify-content:space-between}
@@ -2358,305 +2360,171 @@ var qrcode = function() {
 
 </script>
 <script>{
-const CATS=['Food and drink','World','Science and nature','Film and music','History','True or false','Sport','Words','Tech and brands','Animals'];
-// [category, question, correct answer, wrong answers, note]
-const Q=[
-[0,'Which nut is marzipan made from?','Almond',['Hazelnut','Cashew','Pistachio'],'Ground almonds and sugar.'],
-[0,'Which spirit goes in a mojito?','White rum',['Vodka','Tequila','Gin'],'With mint, lime, sugar and soda.'],
-[0,'Which gas gives draught Guinness its creamy head?','Nitrogen',['Helium','Oxygen','Argon'],'Nitrogen makes much smaller bubbles than carbon dioxide.'],
-[0,'Which country drinks the most beer per person?','Czechia',['Germany','Ireland','Belgium'],'It has topped the table for decades.'],
-[0,'Saffron comes from which flower?','Crocus',['Lily','Orchid','Poppy'],'It is the hand-picked stigma of the saffron crocus.'],
-[0,'What plant is tequila made from?','Agave',['Aloe vera','Prickly pear','Sugar cane'],'Blue agave, to be exact. It is not a cactus.'],
-[0,'The fortune cookie most likely descends from which country\'s baking?','Japan',['China','Thailand','Vietnam'],'Similar crackers were sold around Kyoto in the 1800s.'],
-[0,'Which fish is in classic Worcestershire sauce?','Anchovy',['Mackerel','Herring','Cod'],'Fermented anchovies give it the savoury kick.'],
-[1,'What is the capital of Australia?','Canberra',['Sydney','Melbourne','Perth'],'Built as a compromise between Sydney and Melbourne.'],
-[1,'Which country has the most islands?','Sweden',['Indonesia','Philippines','Greece'],'Over 200,000 of them, most uninhabited.'],
-[1,'Which country has the longest coastline?','Canada',['Russia','Australia','Norway'],'Roughly 200,000 km.'],
-[1,'Which country has the most ancient pyramids?','Sudan',['Egypt','Mexico','Peru'],'The Nubian kingdoms built around 200 or more.'],
-[1,'What is the only sea without a coast?','Sargasso Sea',['Coral Sea','Tasman Sea','Caspian Sea'],'It is bounded by Atlantic currents, not land.'],
-[1,'What is the capital of New Zealand?','Wellington',['Auckland','Christchurch','Queenstown'],'Auckland is bigger, but Wellington has the job.'],
-[1,'Which country has the only national flag that isn\'t four-sided?','Nepal',['Bhutan','Switzerland','Sri Lanka'],'Two stacked pennants.'],
-[1,'Which city sits on two continents?','Istanbul',['Cairo','Athens','Tbilisi'],'The Bosphorus splits it between Europe and Asia.'],
-[2,'Which gas makes up most of the air we breathe?','Nitrogen',['Oxygen','Carbon dioxide','Argon'],'About 78 percent.'],
-[2,'How many bones does an adult human have?','206',['186','226','306'],'Babies start with more, and some fuse together.'],
-[2,'Which element has the symbol W?','Tungsten',['Tin','Zinc','Titanium'],'From its other name, wolfram.'],
-[2,'On which planet is a day longer than a year?','Venus',['Mercury','Mars','Neptune'],'243 Earth days to spin once, 225 to circle the Sun.'],
-[2,'Which of these mammals lays eggs?','Platypus',['Sloth','Armadillo','Pangolin'],'Echidnas do too.'],
-[2,'What do you call a group of crows?','A murder',['A parliament','A gaggle','A mischief'],'A parliament is owls and a mischief is mice.'],
-[2,'Which bird can fly backwards?','Hummingbird',['Kestrel','Swallow','Kingfisher'],'Its wings beat in a figure of eight.'],
-[2,'What is the largest organ of the human body?','Skin',['Liver','Lungs','Large intestine'],'The liver is the biggest internal one.'],
-[3,'What was the first feature film animated entirely on computers?','Toy Story',['Shrek','A Bug\'s Life','Antz'],'Released in 1995.'],
-[3,'Which song won Eurovision for ABBA?','Waterloo',['Dancing Queen','Mamma Mia','Fernando'],'Brighton, 1974.'],
-[3,'What was the first video played on MTV?','Video Killed the Radio Star',['Thriller','Take On Me','Money for Nothing'],'By The Buggles, 1 August 1981.'],
-[3,'The inventor of the saxophone came from which country?','Belgium',['France','Germany','United States'],'Adolphe Sax was born in Dinant.'],
-[3,'Who directed Jaws?','Steven Spielberg',['George Lucas','Ridley Scott','Martin Scorsese'],'He was in his twenties.'],
-[3,'In The Matrix, which pill does Neo take?','Red',['Blue','Green','White'],'The blue one would have sent him home.'],
-[3,'Farrokh Bulsara was better known as who?','Freddie Mercury',['Cat Stevens','George Michael','Elton John'],'He was born in Zanzibar.'],
-[3,'How many strings does a standard bass guitar have?','Four',['Five','Six','Three'],'Usually tuned E, A, D, G.'],
-[4,'In what year did the Berlin Wall fall?','1989',['1987','1991','1985'],'On 9 November.'],
-[4,'Who was the second person to walk on the Moon?','Buzz Aldrin',['Michael Collins','Pete Conrad','Alan Shepard'],'Collins stayed in orbit.'],
-[4,'How long did the Hundred Years\' War last?','116 years',['99 years','100 years','87 years'],'From 1337 to 1453, with breaks.'],
-[4,'Which ancient wonder is still standing?','Great Pyramid of Giza',['Colossus of Rhodes','Lighthouse of Alexandria','Statue of Zeus'],'It is also the oldest of the seven.'],
-[4,'In what year did the Titanic sink?','1912',['1905','1915','1920'],'On its first voyage, in April.'],
-[4,'Who was the first woman to win a Nobel Prize?','Marie Curie',['Rosalind Franklin','Florence Nightingale','Ada Lovelace'],'Physics in 1903, then chemistry in 1911.'],
-[4,'The battlefield of Waterloo is in which modern country?','Belgium',['France','Netherlands','Germany'],'Just south of Brussels.'],
-[4,'Which of these is the oldest?','Teaching at Oxford',['The Aztec capital','Machu Picchu','The printing press in Europe'],'Teaching was under way by 1096. The Aztec capital dates from about 1325.'],
-[5,'Polar bears have black skin.','True',['False'],'The fur is see-through and only looks white.'],
-[5,'You can see the Great Wall of China from the Moon.','False',['True'],'It is far too narrow to make out.'],
-[5,'Goldfish have a three-second memory.','False',['True'],'They can remember things for months.'],
-[5,'Bananas are very slightly radioactive.','True',['False'],'It is the potassium, and it is harmless.'],
-[5,'Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.','True',['False'],'About 2,000 years against about 2,500.'],
-[5,'Vikings wore horned helmets into battle.','False',['True'],'The look was popularised by 19th-century opera costumes.'],
-[5,'A group of flamingos is called a flamboyance.','True',['False'],'Well earned.'],
-[5,'Bulls charge because they see red.','False',['True'],'They can\'t really see red. It is the movement.'],
-[5,'Sharks have been around longer than trees.','True',['False'],'By tens of millions of years.'],
-[5,'With 23 people in a room, odds are better than even that two share a birthday.','True',['False'],'About 50.7 percent.'],
-[0,'Which cheese goes in a classic tiramisu?','Mascarpone',['Ricotta','Mozzarella','Burrata'],'With coffee, eggs, cocoa and sponge fingers.'],
-[0,'What is the main ingredient of hummus?','Chickpeas',['Lentils','Broad beans','Aubergine'],'Hummus is simply the Arabic word for chickpeas.'],
-[0,'Which fruit is kirsch made from?','Cherry',['Plum','Pear','Apricot'],'Kirsche is German for cherry.'],
-[0,'Which berry gives gin its flavour?','Juniper',['Elderberry','Sloe','Blackcurrant'],'Botanically it is a tiny cone, not a berry.'],
-[0,'How many standard bottles of wine fit in a magnum?','Two',['Three','Four','Six'],'1.5 litres.'],
-[1,'What is the longest river in Europe?','Volga',['Danube','Rhine','Dnieper'],'About 3,500 km, all of it in Russia.'],
-[1,'What is the largest desert on Earth?','Antarctica',['Sahara','Gobi','Arabian Desert'],'Deserts are defined by lack of rain and snow, not heat.'],
-[1,'Timbuktu is in which country?','Mali',['Niger','Chad','Sudan'],'It sits near the Niger River.'],
-[1,'Which country is completely surrounded by South Africa?','Lesotho',['Eswatini','Botswana','Malawi'],'Eswatini also borders Mozambique.'],
-[1,'The rock-cut city of Petra is in which country?','Jordan',['Egypt','Syria','Turkey'],'The Nabataeans carved it out of rose-coloured sandstone.'],
-[2,'How long does sunlight take to reach Earth?','About 8 minutes',['About 8 seconds','About 1 hour','About 1 day'],'It covers 150 million km on the way.'],
-[2,'What is the most common element in the universe?','Hydrogen',['Helium','Oxygen','Carbon'],'Around three quarters of ordinary matter by mass.'],
-[2,'Where in the body is the smallest bone?','The ear',['The nose','The little toe','The wrist'],'The stapes is about 3 mm long.'],
-[2,'Which vitamin does skin make in sunlight?','Vitamin D',['Vitamin A','Vitamin C','Vitamin K'],'It helps the body absorb calcium.'],
-[2,'What is the pH of pure water at room temperature?','7',['0','5','10'],'Right in the neutral middle.'],
-[3,'What is the pub called in Shaun of the Dead?','The Winchester',['The Slaughtered Lamb','The Queen Vic','The Prancing Pony'],'Named after the rifle above the bar.'],
-[3,'What is Homer Simpson\'s local bar?','Moe\'s Tavern',['Paddy\'s Pub','The Drunken Clam','MacLaren\'s'],'Home of the Flaming Moe.'],
-[3,'Who composed the Star Wars theme?','John Williams',['Hans Zimmer','Danny Elfman','Howard Shore'],'Also Jaws, Indiana Jones and Jurassic Park.'],
-[3,'Dave Grohl drummed for which band before Foo Fighters?','Nirvana',['Pearl Jam','Soundgarden','Green Day'],'He joined in 1990.'],
-[3,'Which fictional country is Black Panther from?','Wakanda',['Genovia','Sokovia','Zamunda'],'Powered by vibranium.'],
-[4,'In what year did US Prohibition end?','1933',['1925','1941','1929'],'It had started in 1920.'],
-[4,'Which people built Machu Picchu?','The Inca',['The Maya','The Aztecs','The Olmecs'],'In the 1400s, high in the Andes.'],
-[4,'Which ship took Charles Darwin around the world?','HMS Beagle',['HMS Endeavour','HMS Victory','HMS Bounty'],'The voyage lasted almost five years.'],
-[4,'Which country was first to give all women the vote in national elections?','New Zealand',['Finland','United States','Switzerland'],'In 1893.'],
-[4,'Who painted the ceiling of the Sistine Chapel?','Michelangelo',['Leonardo da Vinci','Raphael','Botticelli'],'He worked standing on scaffolding, not lying down.'],
-[5,'Lightning never strikes the same place twice.','False',['True'],'The Empire State Building is hit around 20 times a year.'],
-[5,'Albert Einstein failed maths at school.','False',['True'],'He had mastered calculus by 15.'],
-[5,'Butterflies taste with their feet.','True',['False'],'It tells them which leaves to lay eggs on.'],
-[5,'Humans only use 10 percent of their brains.','False',['True'],'Scans show nearly all of it at work.'],
-[5,'Oysters can change sex.','True',['False'],'Some do it more than once.'],
-[6,'What is the highest score with three darts?','180',['150','170','301'],'Three treble twenties.'],
-[6,'What is a perfect score in ten-pin bowling?','300',['200','250','360'],'Twelve strikes in a row.'],
-[6,'What is the classic maximum break in snooker?','147',['155','136','180'],'Fifteen reds, fifteen blacks, then all the colours.'],
-[6,'Which country won the first football World Cup?','Uruguay',['Brazil','Italy','Argentina'],'At home in 1930, beating Argentina in the final.'],
-[6,'How long is a marathon?','42.195 km',['40.195 km','41.295 km','44.195 km'],'Set by the 1908 London Olympics route.'],
-[6,'What is two under par on a golf hole called?','An eagle',['A birdie','An albatross','A bogey'],'An albatross is three under.'],
-[6,'What is Canada\'s national summer sport?','Lacrosse',['Baseball','Ice hockey','Soccer'],'Hockey is the national winter sport.'],
-[6,'Which Grand Slam tennis tournament is played on clay?','French Open',['Wimbledon','US Open','Australian Open'],'At Roland-Garros in Paris.'],
-[6,'Which sport did an astronaut play on the Moon?','Golf',['Tennis','Cricket','Baseball'],'Alan Shepard hit two balls in 1971.'],
-[6,'How many players does a basketball team have on court?','Five',['Six','Seven','Four'],'Six is ice hockey, counting the goalie.'],
-[7,'What is the dot over a lowercase i called?','A tittle',['A jot','A serif','A cedilla'],'The same goes for the j.'],
-[7,'The word robot comes from which language?','Czech',['German','Russian','Japanese'],'From robota, forced labour, in a 1920 play.'],
-[7,'What does karaoke literally mean?','Empty orchestra',['Loud voice','Drunken song','Borrowed tune'],'From the Japanese kara, empty, and okesutora.'],
-[7,'Triskaidekaphobia is the fear of what?','The number 13',['Three-legged stools','Triangles','Tuesdays'],'From the Greek for thirteen.'],
-[7,'Which of these reads the same backwards?','Rotavator',['Revolver','Detected','Levitate'],'It is one of the longer everyday palindromes.'],
-[7,'What is another name for the # symbol?','Octothorpe',['Ampersand','Interrobang','Pilcrow'],'A pilcrow is the paragraph mark.'],
-[7,'Which language gave English the word ombudsman?','Swedish',['Dutch','German','Turkish'],'It means representative.'],
-[7,'What does schadenfreude mean?','Joy at others\' misfortune',['Fear of missing the last bus','Sadness when a party ends','Shame on someone\'s behalf'],'German for damage plus joy.'],
-[7,'Which language is Welsh most closely related to?','Breton',['English','Icelandic','Scottish Gaelic'],'Both are Brittonic Celtic languages.'],
-[7,'What is the most used letter in English?','E',['A','T','S'],'T comes second.'],
-[8,'What did Nintendo make when it started in 1889?','Playing cards',['Wooden toys','Radios','Umbrellas'],'Hand-painted hanafuda cards.'],
-[8,'What did Lamborghini build before sports cars?','Tractors',['Aeroplanes','Motorbikes','Boats'],'The tractor business came in 1948.'],
-[8,'Which company was first called BackRub?','Google',['Yahoo','Spotify','Airbnb'],'It ranked pages by their backlinks.'],
-[8,'What did Nokia make when it was founded?','Paper',['Rubber boots','Telephones','Fishing nets'],'A pulp mill in 1865. The boots came later.'],
-[8,'Bluetooth is named after what?','A Viking-age king',['A species of shark','A rock album','Its inventor\'s dog'],'Harald Bluetooth, who united Danish tribes.'],
-[8,'Which country does LEGO come from?','Denmark',['Sweden','Germany','Netherlands'],'From leg godt, play well.'],
-[8,'Who invented the World Wide Web?','Tim Berners-Lee',['Bill Gates','Steve Wozniak','Alan Turing'],'At CERN in 1989.'],
-[8,'Where was the first YouTube video filmed?','At a zoo',['In an office','At a concert','On a beach'],'19 seconds in front of the elephants in San Diego.'],
-[8,'What animal is the Linux mascot?','A penguin',['A fox','An elephant','A gnu'],'His name is Tux.'],
-[8,'Samsung began in 1938 as what?','A grocery trader',['A camera maker','A shipyard','A radio station'],'It sold dried fish and noodles.'],
-[9,'Which animal has fingerprints very like ours?','Koala',['Red panda','Raccoon','Sloth'],'Hard to tell apart even under a microscope.'],
-[9,'What colour is octopus blood?','Blue',['Green','Red','Clear'],'It carries oxygen with copper instead of iron.'],
-[9,'What is a baby puffin called?','A puffling',['A puffet','A cygnet','A squab'],'Cygnets are swans and squabs are pigeons.'],
-[9,'In which animal do the males get pregnant?','Seahorse',['Emperor penguin','Octopus','Clownfish'],'The female puts her eggs in his pouch.'],
-[9,'Which of these is the elephant\'s closest living relative?','Rock hyrax',['Rhinoceros','Hippopotamus','Tapir'],'It looks like a chunky guinea pig.'],
-[9,'Which islands have wild penguins?','Galápagos',['Faroe Islands','Shetland','Canary Islands'],'The most northerly penguins in the world.'],
-[9,'Which animal has the largest eyes?','Colossal squid',['Blue whale','Ostrich','African elephant'],'About the size of a football.'],
-[9,'What is the fastest bird in a dive?','Peregrine falcon',['Golden eagle','Swift','Albatross'],'Over 300 km/h.'],
-[9,'How many compartments does a cow\'s stomach have?','Four',['Two','Three','Seven'],'The biggest is the rumen.'],
-[9,'What is the largest living lizard?','Komodo dragon',['Green iguana','Nile monitor','Gila monster'],'Up to about 3 metres long.'],
-[0,"The croissant grew out of a pastry from which country?","Austria",["Italy","Belgium","Germany"],"The crescent-shaped kipferl from Vienna."],
-[0,"What is tofu made from?","Soybeans",["Rice","Chickpeas","Coconut"],"Soy milk is curdled and pressed, a bit like cheese."],
-[0,"Which spice makes many curries yellow?","Turmeric",["Cumin","Coriander","Cardamom"],"It stains worktops just as well."],
-[0,"Pilsner beer is named after a city in which country?","Czechia",["Germany","Austria","Poland"],"Plzeň, where it was first brewed in 1842."],
-[0,"A Negroni is gin, Campari and what?","Sweet vermouth",["Triple sec","Prosecco","Dry sherry"],"Equal parts of all three."],
-[0,"Which nuts go in classic Genovese pesto?","Pine nuts",["Walnuts","Cashews","Almonds"],"With basil, garlic, cheese and olive oil."],
-[0,"Traditional feta is mostly made from which milk?","Sheep's milk",["Cow's milk","Buffalo milk","Camel milk"],"Some goat's milk is allowed too."],
-[0,"What are capers?","Flower buds",["Small olives","Unripe peas","Seaweed pods"],"Picked before they open, then pickled."],
-[0,"What is the world's most popular drink after water?","Tea",["Coffee","Beer","Milk"],"By a comfortable margin."],
-[0,"What does the Scoville scale measure?","Heat in chillies",["Bitterness in beer","Sugar in wine","Salt in cheese"],"Bell peppers score zero."],
-[0,"Manchego cheese comes from which country?","Spain",["Portugal","Italy","France"],"From La Mancha, Don Quixote's home."],
-[0,"Which vegetable makes borscht red?","Beetroot",["Red cabbage","Tomato","Red pepper"],"It is an Eastern European classic."],
-[1,"What is the largest country in Africa by area?","Algeria",["Sudan","Egypt","Nigeria"],"It took the title when Sudan split in 2011."],
-[1,"What is the deepest lake in the world?","Lake Baikal",["Lake Superior","Lake Victoria","Loch Ness"],"Over 1,600 metres, in Siberia."],
-[1,"What is the capital of Turkey?","Ankara",["Istanbul","Izmir","Antalya"],"Istanbul is bigger but isn't the capital."],
-[1,"What is the capital of Brazil?","Brasília",["Rio de Janeiro","São Paulo","Salvador"],"Purpose-built and opened in 1960."],
-[1,"Which river runs through Baghdad?","Tigris",["Euphrates","Jordan","Nile"],"The Euphrates runs further west."],
-[1,"The world's tallest waterfall is in which country?","Venezuela",["Canada","Zambia","Brazil"],"Angel Falls, 979 metres."],
-[1,"Mount Kilimanjaro is in which country?","Tanzania",["Kenya","Uganda","Ethiopia"],"The highest mountain in Africa."],
-[1,"Which country used to be called Siam?","Thailand",["Vietnam","Myanmar","Cambodia"],"Siamese cats come from there too."],
-[1,"Dubrovnik is in which country?","Croatia",["Slovenia","Montenegro","Greece"],"It stood in for King's Landing in Game of Thrones."],
-[1,"Which strait separates Spain from Morocco?","Gibraltar",["Bosphorus","Messina","Hormuz"],"About 14 km at its narrowest."],
-[1,"What is the biggest US state?","Alaska",["Texas","California","Montana"],"More than twice the size of Texas."],
-[1,"Which city is the seat of the Swiss government?","Bern",["Zurich","Geneva","Basel"],"Zurich is the biggest city."],
-[2,"What is the closest star to the Sun?","Proxima Centauri",["Sirius","Polaris","Betelgeuse"],"A little over four light years away."],
-[2,"What is the most common metal in the Earth's crust?","Aluminium",["Iron","Copper","Titanium"],"About 8 percent of the crust."],
-[2,"Which planet has the Great Red Spot?","Jupiter",["Mars","Saturn","Venus"],"A storm wider than the Earth."],
-[2,"What unit measures electrical resistance?","Ohm",["Volt","Watt","Ampere"],"Named after Georg Ohm."],
-[2,"Table salt is sodium and what?","Chlorine",["Calcium","Carbon","Potassium"],"Two nasty elements that make chips better."],
-[2,"Which blood type is the universal red cell donor?","O negative",["AB positive","A negative","B positive"],"AB positive can receive from anyone."],
-[2,"How many teeth does a full adult set have?","32",["28","30","36"],"That includes four wisdom teeth."],
-[2,"Sound travels fastest through which of these?","Steel",["Air","Water","Empty space"],"It can't travel through empty space at all."],
-[2,"What are diamonds made of?","Carbon",["Silicon","Quartz","Boron"],"The same element as pencil lead."],
-[2,"What is the largest moon in the solar system?","Ganymede",["Titan","The Moon","Europa"],"It orbits Jupiter and is bigger than Mercury."],
-[2,"Which part of a cell is known as its powerhouse?","Mitochondria",["Nucleus","Ribosome","Membrane"],"The one thing everyone remembers from school."],
-[2,"Which conifer drops its needles in winter?","Larch",["Spruce","Pine","Yew"],"It turns gold first."],
-[3,"Which band had Ringo Starr on drums?","The Beatles",["The Who","The Kinks","The Rolling Stones"],"He replaced Pete Best in 1962."],
-[3,"Vincent Vega is a character in which film?","Pulp Fiction",["Reservoir Dogs","Goodfellas","Heat"],"Played by John Travolta."],
-[3,"Who recorded Purple Rain?","Prince",["David Bowie","Rick James","Stevie Wonder"],"The album and film came out in 1984."],
-[3,"What was the first film not in English to win Best Picture?","Parasite",["Roma","Amélie","Life Is Beautiful"],"At the Oscars in 2020."],
-[3,"AC/DC formed in which country?","Australia",["Scotland","United States","England"],"In Sydney, in 1973."],
-[3,"What subject did Walter White teach?","Chemistry",["Physics","Biology","Maths"],"In Breaking Bad."],
-[3,"Central Perk is the coffee shop in which show?","Friends",["Seinfeld","Frasier","How I Met Your Mother"],"That sofa was always free."],
-[3,"Which composer kept writing after going deaf?","Beethoven",["Mozart","Bach","Chopin"],"He couldn't hear the premiere of his Ninth."],
-[3,"Who was the first James Bond in the film series?","Sean Connery",["Roger Moore","George Lazenby","David Niven"],"In Dr. No, in 1962."],
-[3,"Who made The Dark Side of the Moon?","Pink Floyd",["Led Zeppelin","Genesis","The Doors"],"Released in 1973."],
-[3,"Who directed Titanic and Avatar?","James Cameron",["Ridley Scott","Peter Jackson","Michael Bay"],"He has also dived to the real wreck."],
-[3,"Which Michael Jackson album sold the most?","Thriller",["Bad","Off the Wall","Dangerous"],"The best-selling album ever."],
-[4,"Who was the first Roman emperor?","Augustus",["Julius Caesar","Nero","Caligula"],"Caesar was dictator, never emperor."],
-[4,"In what year did the First World War begin?","1914",["1912","1916","1918"],"It ended in 1918."],
-[4,"Who discovered penicillin?","Alexander Fleming",["Louis Pasteur","Edward Jenner","Joseph Lister"],"Thanks to a mouldy dish in 1928."],
-[4,"Which volcano buried Pompeii?","Vesuvius",["Etna","Stromboli","Santorini"],"In the year 79."],
-[4,"Which country gave the US the Statue of Liberty?","France",["Britain","Spain","Italy"],"Gustave Eiffel designed the frame inside."],
-[4,"In what year did the French Revolution begin?","1789",["1776","1799","1815"],"The Bastille fell on 14 July."],
-[4,"Who was the first human in space?","Yuri Gagarin",["Neil Armstrong","Alan Shepard","Valentina Tereshkova"],"On 12 April 1961."],
-[4,"Constantinople is the old name of which city?","Istanbul",["Athens","Alexandria","Damascus"],"Before that it was Byzantium."],
-[4,"What did the Rosetta Stone help decode?","Egyptian hieroglyphs",["Norse runes","Maya glyphs","Linear B"],"The same text appears in three scripts."],
-[4,"Genghis Khan founded which empire?","Mongol",["Ottoman","Persian","Mughal"],"It became the largest land empire ever."],
-[4,"Which ship took the Pilgrims to America in 1620?","Mayflower",["Santa Maria","Golden Hind","Cutty Sark"],"About 100 passengers and one long trip."],
-[4,"Cleopatra's royal family came from where?","Macedonia",["Nubia","Persia","Rome"],"Descended from one of Alexander the Great's generals."],
-[5,"Measured from base to peak, Everest is the tallest mountain on Earth.","False",["True"],"Mauna Kea in Hawaii is taller, but mostly underwater."],
-[5,"Venus spins the opposite way to most planets.","True",["False"],"The Sun rises in the west there."],
-[5,"Wild penguins live at the North Pole.","False",["True"],"So polar bears never meet them."],
-[5,"Swallowed chewing gum stays in you for seven years.","False",["True"],"It passes through like everything else."],
-[5,"An ostrich's eye is bigger than its brain.","True",["False"],"Each eye is about 5 cm across."],
-[5,"Napoleon was unusually short for his time.","False",["True"],"He was about average. French inches were longer than British ones."],
-[5,"The Eiffel Tower gets taller in summer.","True",["False"],"The iron expands by up to about 15 cm."],
-[5,"Bats are blind.","False",["True"],"All bats can see, some very well."],
-[5,"Some turtles can breathe through their bottoms.","True",["False"],"Handy when hibernating underwater."],
-[5,"There are more possible chess games than atoms in the observable universe.","True",["False"],"By an absurd margin."],
-[5,"The word sushi means raw fish.","False",["True"],"It refers to the vinegared rice. Raw fish alone is sashimi."],
-[5,"Coffee beans are actually seeds.","True",["False"],"They sit inside a small red fruit."],
-[6,"Which city hosted the first modern Olympics?","Athens",["Paris","London","Rome"],"In 1896."],
-[6,"How many players are on a rugby union team?","15",["11","13","14"],"Rugby league has 13."],
-[6,"Curling began in which country?","Scotland",["Canada","Norway","Switzerland"],"On frozen ponds in the 1500s."],
-[6,"Eddy Merckx is a legend of which sport?","Cycling",["Football","Motor racing","Tennis"],"The Belgian won the Tour de France five times."],
-[6,"What does love mean in tennis?","Zero",["A tie","Match point","One"],"Nobody is quite sure why."],
-[6,"How long is an Olympic swimming pool?","50 metres",["25 metres","75 metres","100 metres"],"With ten lanes."],
-[6,"What is Usain Bolt's 100 metres world record?","9.58 seconds",["9.69 seconds","9.77 seconds","9.85 seconds"],"Berlin, 2009."],
-[6,"Which team has won the most Stanley Cups?","Montreal Canadiens",["Toronto Maple Leafs","Detroit Red Wings","Boston Bruins"],"24 of them."],
-[6,"How many periods are there in an ice hockey game?","Three",["Two","Four","Five"],"Twenty minutes each."],
-[6,"What was Muhammad Ali's birth name?","Cassius Clay",["Joe Louis","Sonny Liston","George Foreman"],"He changed it in 1964."],
-[6,"How many balls are on the table at the start of snooker?","22",["15","16","21"],"15 reds, six colours and the white."],
-[6,"Which chess piece only moves diagonally?","Bishop",["Rook","Knight","Queen"],"So each one stays on its colour all game."],
-[7,"What is the opposite of nocturnal?","Diurnal",["Eternal","Infernal","Vernal"],"Active in the daytime."],
-[7,"The word kindergarten comes from which language?","German",["Dutch","Danish","Yiddish"],"Literally children's garden."],
-[7,"RSVP is short for a phrase in which language?","French",["Latin","Italian","Spanish"],"Répondez s'il vous plaît."],
-[7,"Which word has all five vowels in alphabetical order?","Facetious",["Education","Sequoia","Euphoria"],"Abstemious does it too."],
-[7,"What does a lexicographer write?","Dictionaries",["Maps","Laws","Musicals"],"Dr Johnson called them harmless drudges."],
-[7,"The word algebra comes from which language?","Arabic",["Greek","Latin","Sanskrit"],"From al-jabr."],
-[7,"To defenestrate someone is to do what?","Throw them out of a window",["Remove their trousers in public","Lock them in a cellar","Shave off their beard"],"Prague is famous for it."],
-[7,"Acrophobia is the fear of what?","Heights",["Acrobats","Open spaces","Crowds"],"From the Greek for highest point."],
-[7,"What does a vexillologist study?","Flags",["Insects","Annoying people","Shells"],"From vexillum, a Roman banner."],
-[7,"English got the word shampoo from which language?","Hindi",["Mandarin","Turkish","Portuguese"],"From a word for press or massage."],
-[7,"What is petrichor?","The smell of rain on dry ground",["A fear of petrol stations","The sound of gravel underfoot","A type of ancient fossil"],"Named by two Australian scientists in 1964."],
-[7,"Which of these is an onomatopoeia?","Sizzle",["Table","Whisky","Yellow"],"A word that sounds like what it means."],
-[8,"What did Amazon sell when it started?","Books",["Shoes","CDs","Toys"],"From Jeff Bezos's garage."],
-[8,"Who founded Apple with Steve Jobs?","Steve Wozniak",["Bill Gates","Tim Cook","Paul Allen"],"With Ronald Wayne, who left after 12 days."],
-[8,"In what year did the first iPhone go on sale?","2007",["2005","2009","2010"],"With no App Store."],
-[8,"The brother of Adidas's founder started which brand?","Puma",["Reebok","Fila","Umbro"],"The Dassler brothers fell out for good."],
-[8,"Minecraft was created in which country?","Sweden",["Finland","United States","Japan"],"By Markus Persson, known as Notch."],
-[8,"Toblerone comes from which country?","Switzerland",["Belgium","Austria","Germany"],"It was first made in Bern."],
-[8,"What does Volvo mean in Latin?","I roll",["I win","Strong","Safe"],"It started as a ball bearing brand."],
-[8,"The programming language Python is named after what?","Monty Python",["The snake","A Greek myth","Its creator's cat"],"Guido van Rossum was a fan."],
-[8,"What does the QR in QR code stand for?","Quick response",["Quality rating","Query route","Quad reader"],"Invented in 1994 to track car parts."],
-[8,"Rolex has its headquarters in which city?","Geneva",["Zurich","London","Paris"],"The company was started in London."],
-[8,"How many bits are in a byte?","Eight",["Two","Ten","Sixteen"],"Half a byte is called a nibble."],
-[8,"How many ghosts chase Pac-Man?","Four",["Three","Five","Six"],"Blinky, Pinky, Inky and Clyde."],
-[9,"What do you call a group of owls?","A parliament",["A murder","A congress","A hoot"],"A murder is crows."],
-[9,"What is the largest big cat?","Tiger",["Lion","Jaguar","Leopard"],"A male can weigh over 250 kg."],
-[9,"What is the only mammal that can truly fly?","Bat",["Flying squirrel","Sugar glider","Colugo"],"The others only glide."],
-[9,"What makes flamingos pink?","Their food",["Sunburn","Their blood","Mating season"],"Pigments in algae and shrimp."],
-[9,"How many legs does a lobster have?","Ten",["Six","Eight","Twelve"],"Counting the claws."],
-[9,"Axolotls come from which country?","Mexico",["Australia","Japan","Madagascar"],"From the lakes around Mexico City."],
-[9,"Which animal has a dark tongue almost half a metre long?","Giraffe",["Zebra","Camel","Moose"],"The colour may protect it from sunburn."],
-[9,"What do Dalmatian puppies look like at birth?","Plain white",["Fully spotted","Plain black","Grey striped"],"The spots appear after a couple of weeks."],
-[9,"Which bird lays the biggest egg?","Ostrich",["Emu","Albatross","Condor"],"About the weight of two dozen hen's eggs."],
-[9,"What is a baby kangaroo called?","A joey",["A kit","A pup","A cub"],"It is about the size of a jelly bean at birth."],
-[9,"How many legs does an insect have?","Six",["Four","Eight","Ten"],"Eight means it is an arachnid."],
-[9,"What do koalas do for up to 20 hours a day?","Sleep",["Eat","Climb","Fight"],"Eucalyptus leaves give very little energy."]];
-/* Question tables: [category, question, fact, 'item=answer|...']. % is the item and @ the answer. Wrong options are
-   neighbouring answers in the same table, chosen the same way on every phone, so keep similar rows together. */
+const CATS=['Food and drink~Eten en drinken','World~Wereld','Science~Wetenschap','Film and music~Film en muziek','History~Geschiedenis','True or false~Waar of onwaar','Sport','Words and books~Taal en boeken','Tech and brands~Tech en merken','Animals~Dieren'];
+/* Everything is written as English~Dutch; leave out ~Dutch where both are the same.
+   Single questions: category|h if hard|question|answer|wrong/wrong/wrong|explanation. For true or false: 5|h|statement|T or F|explanation. */
+const ONE=`0|h|Angostura bitters are made in which country?~In welk land wordt Angostura bitter gemaakt?|Trinidad and Tobago~Trinidad en Tobago|Venezuela/Jamaica/Cuba|The recipe was born in Venezuela, but the company moved.~Het recept ontstond in Venezuela, maar het bedrijf verhuisde.
+0||What is real bird's nest soup made from?~Waarvan wordt echte vogelnestsoep gemaakt?|Bird saliva~Vogelspeeksel|Fine noodles~Fijne noedels/Seaweed~Zeewier/Egg threads~Eierdraden|Swiftlets build their nests with it.~Salanganen bouwen er hun nest mee.
+0||Which fruit is banned on Singapore's metro because of its smell?~Welke vrucht is door haar geur verboden in de metro van Singapore?|Durian~Doerian|Jackfruit~Nangka/Papaya~Papaja/Lychee|People either love it or leave the room.~Je bent er dol op of je verlaat de kamer.
+0|h|Vanilla comes from what kind of plant?~Van wat voor plant komt vanille?|An orchid~Een orchidee|A palm~Een palm/A bean bush~Een bonenstruik/A cactus~Een cactus|The pods are the fruit of a climbing orchid.~De peulen zijn de vruchten van een klimmende orchidee.
+0||Which country grows the most coffee?~Welk land teelt de meeste koffie?|Brazil~Brazilië|Colombia/Vietnam/Ethiopia~Ethiopië|Roughly a third of the world's supply.~Ongeveer een derde van de wereldproductie.
+0|h|Geuze is a blend of old and young what?~Geuze is een mengsel van oude en jonge wat?|Lambic~Lambiek|Tripel/Stout/Cider|It gets its second fermentation in the bottle.~Het gist opnieuw in de fles.
+0||What makes tonic water bitter?~Wat maakt tonic bitter?|Quinine~Kinine|Lemon peel~Citroenschil/Caffeine~Cafeïne/Hops~Hop|It was once used against malaria.~Het werd vroeger gebruikt tegen malaria.
+0|h|Which country exports the most bananas?~Welk land voert de meeste bananen uit?|Ecuador|India/Brazil~Brazilië/Honduras|India grows more, but eats them itself.~India teelt er meer, maar eet ze zelf op.
+1||What is the largest island in the world?~Wat is het grootste eiland ter wereld?|Greenland~Groenland|Madagascar~Madagaskar/Borneo/New Guinea~Nieuw-Guinea|Australia counts as a continent.~Australië telt als continent.
+1|h|Which country is the least densely populated?~Welk land is het dunst bevolkt?|Mongolia~Mongolië|Iceland~IJsland/Australia~Australië/Canada|About two people per square kilometre.~Ongeveer twee mensen per vierkante kilometer.
+1|h|Whose flag looks almost exactly like Monaco's?~Wiens vlag lijkt bijna precies op die van Monaco?|Indonesia~Indonesië|Austria~Oostenrijk/Malta/Peru|Both are red over white. Only the proportions differ.~Allebei rood boven wit. Alleen de verhoudingen verschillen.
+1||What is the only country whose English name starts with O?~Wat is het enige land waarvan de Engelse naam met een O begint?|Oman|Oslo/Ohio/Osaka|The other three aren't countries.~De andere drie zijn geen landen.
+1||What is Canada's largest province by area?~Wat is de grootste provincie van Canada?|Quebec|Ontario/Alberta/British Columbia~Brits-Columbia|Nunavut is bigger, but it is a territory.~Nunavut is groter, maar dat is een territorium.
+1||The Belgian town of Baarle-Hertog is mostly surrounded by which country?~Door welk land wordt het Belgische Baarle-Hertog grotendeels omringd?|The Netherlands~Nederland|Germany~Duitsland/Luxembourg~Luxemburg/France~Frankrijk|The border even runs through houses.~De grens loopt er zelfs door huizen.
+1|h|What is the highest point in Belgium?~Wat is het hoogste punt van België?|Signal de Botrange|Kemmelberg/Baraque de Fraiture/Muur van Geraardsbergen|694 metres, in the High Fens.~694 meter, in de Hoge Venen.
+1|h|Which of these countries borders the most others?~Welk van deze landen heeft de meeste buurlanden?|China|Brazil~Brazilië/Germany~Duitsland/India|Fourteen neighbours, as many as Russia.~Veertien buurlanden, evenveel als Rusland.
+2||Which organ makes insulin?~Welk orgaan maakt insuline?|The pancreas~De alvleesklier|The liver~De lever/The kidneys~De nieren/The spleen~De milt|It keeps blood sugar in check.~Het houdt de bloedsuiker onder controle.
+2||How many chromosomes does a human cell normally have?~Hoeveel chromosomen heeft een menselijke cel normaal?|46|23/48/64|Twenty-three pairs.~Drieëntwintig paren.
+2|h|What is absolute zero in Celsius?~Wat is het absolute nulpunt in Celsius?|-273.15|-100/-196/-459.67|Minus 459.67 is the Fahrenheit version.~Min 459,67 is de waarde in Fahrenheit.
+2||Which gas smells of rotten eggs?~Welk gas ruikt naar rotte eieren?|Hydrogen sulphide~Waterstofsulfide|Methane~Methaan/Helium/Carbon dioxide~Koolstofdioxide|Pure methane has no smell.~Zuiver methaan is geurloos.
+2||What does a light-year measure?~Wat meet een lichtjaar?|Distance~Afstand|Time~Tijd/Brightness~Helderheid/Speed~Snelheid|About 9.5 trillion kilometres.~Ongeveer 9,5 biljoen kilometer.
+2|h|Which planet has the most known moons?~Welke planeet heeft de meeste bekende manen?|Saturn~Saturnus|Jupiter/Uranus/Neptune~Neptunus|Well over a hundred.~Ruim meer dan honderd.
+2|h|What is the only even prime number?~Wat is het enige even priemgetal?|2|0/4/6|Every other even number can be divided by 2.~Elk ander even getal is deelbaar door 2.
+2|h|What fraction of an iceberg is roughly under water?~Welk deel van een ijsberg zit ongeveer onder water?|Nine tenths~Negen tiende|Half~De helft/Two thirds~Twee derde/Three quarters~Drie kwart|Ice is about 90 percent as dense as seawater.~IJs heeft zo'n 90 procent van de dichtheid van zeewater.
+3||In which film is the dying word Rosebud?~In welke film is Rosebud het laatste woord van een stervende?|Citizen Kane|Casablanca/Vertigo/Sunset Boulevard|Orson Welles made it at 25.~Orson Welles maakte hem op zijn 25e.
+3|h|Which directors won the Palme d'Or for Rosetta?~Welke regisseurs wonnen de Gouden Palm met Rosetta?|The Dardenne brothers~De broers Dardenne|The Coen brothers~De broers Coen/The Taviani brothers~De broers Taviani/The Wachowskis~De Wachowski's|The Belgians won it again in 2005 with L'Enfant.~De Belgen wonnen opnieuw in 2005 met L'Enfant.
+3||What does a luthier make?~Wat maakt een luthier?|Violins and guitars~Violen en gitaren|Flutes~Fluiten/Pianos~Piano's/Drums|The word comes from lute.~Het woord komt van luit.
+3||Who was the voice of Darth Vader?~Wie was de stem van Darth Vader?|James Earl Jones|Morgan Freeman/Alec Guinness/Christopher Lee|Another actor, David Prowse, wore the suit.~Een andere acteur, David Prowse, droeg het pak.
+3|h|What is Beethoven's only opera?~Wat is de enige opera van Beethoven?|Fidelio|Egmont/Tosca/Così fan tutte|He rewrote it for almost ten years.~Hij herschreef hem bijna tien jaar lang.
+3||What is the hotel in The Shining called?~Hoe heet het hotel in The Shining?|The Overlook|The Bates/The Continental/The Great Northern|The Bates is the motel in Psycho.~The Bates is het motel in Psycho.
+3|h|Who plays the piano at Rick's in Casablanca?~Wie speelt piano bij Rick's in Casablanca?|Sam|Louis/Victor/Ugarte|Nobody ever says "Play it again, Sam".~Niemand zegt ooit "Play it again, Sam".
+3||How many lines does a music staff have?~Hoeveel lijnen heeft een notenbalk?|Five~Vijf|Four~Vier/Six~Zes/Seven~Zeven|With four spaces in between.~Met vier tussenruimtes.
+4||Who was the first king of the Belgians?~Wie was de eerste koning der Belgen?|Leopold I|Albert I/Boudewijn~Boudewijn/Leopold II|He took the oath on 21 July 1831.~Hij legde de eed af op 21 juli 1831.
+4||Which emperor built a wall across northern England?~Welke keizer bouwde een muur dwars door Noord-Engeland?|Hadrian~Hadrianus|Nero/Trajan~Trajanus/Augustus|Started in the year 122.~Begonnen in het jaar 122.
+4||Which city was hit by the second atomic bomb?~Welke stad werd getroffen door de tweede atoombom?|Nagasaki|Hiroshima/Osaka/Kyoto|Three days after Hiroshima.~Drie dagen na Hiroshima.
+4|h|Which city was called the Queen of the Hanseatic League?~Welke stad werd de koningin van de Hanze genoemd?|Lübeck|Bruges~Brugge/Riga/Hamburg|It led the network of trading towns.~Ze leidde het netwerk van handelssteden.
+4||In which country did tulip mania break out in the 1630s?~In welk land brak rond 1635 de tulpenmanie uit?|The Netherlands~Nederland|Turkey~Turkije/France~Frankrijk/England~Engeland|One bulb could cost as much as a house.~Eén bol kon evenveel kosten als een huis.
+4|h|Who was US president during the First World War?~Wie was president van de VS tijdens de Eerste Wereldoorlog?|Woodrow Wilson|Theodore Roosevelt/Herbert Hoover/Calvin Coolidge|In office from 1913 to 1921.~In functie van 1913 tot 1921.
+4||Whose expedition was the first to sail around the world?~Wiens expeditie voer als eerste rond de wereld?|Magellan's~Die van Magellaan|Columbus's~Die van Columbus/Cook's~Die van Cook/Drake's~Die van Drake|He died on the way. Elcano finished the trip.~Hij stierf onderweg. Elcano voltooide de reis.
+4|h|Which treaty ended the Eighty Years' War?~Welk verdrag maakte een einde aan de Tachtigjarige Oorlog?|Münster|Utrecht/Tordesillas/Verdun|Signed in 1648. Spain recognised the Dutch Republic.~Getekend in 1648. Spanje erkende de Republiek.
+6||What does the best climber wear in the Tour de France?~Wat draagt de beste klimmer in de Tour de France?|Red polka dots~Rode bollen|A green jersey~Een groene trui/A white jersey~Een witte trui/A blue jersey~Een blauwe trui|Green is for points and white for young riders.~Groen is voor de punten en wit voor de jongeren.
+6|h|How many Grand Slam singles titles did Kim Clijsters win?~Hoeveel grandslamtitels won Kim Clijsters in het enkelspel?|Four~Vier|Two~Twee/Seven~Zeven/Three~Drie|Justine Henin won seven.~Justine Henin won er zeven.
+6||What does the winner of Paris-Roubaix receive?~Wat krijgt de winnaar van Parijs-Roubaix?|A cobblestone~Een kassei|A golden helmet~Een gouden helm/A bell~Een bel/A cheese~Een kaas|Mounted on a small base.~Op een kleine sokkel.
+6|h|Who has won the most Tour de France stages?~Wie won de meeste ritten in de Tour de France?|Mark Cavendish|Eddy Merckx/Bernard Hinault/Peter Sagan|He passed Merckx in 2024 with his 35th.~Hij ging in 2024 voorbij Merckx met zijn 35e.
+6||How many points is a try worth in rugby union?~Hoeveel punten is een try waard in rugby union?|Five~Vijf|Three~Drie/Four~Vier/Seven~Zeven|Plus two for the conversion.~Plus twee voor de conversie.
+6||Which man has won the most Grand Slam singles titles in tennis?~Welke man won de meeste grandslamtitels in het tennis?|Novak Djokovic|Roger Federer/Rafael Nadal/Pete Sampras|More than twenty of them.~Meer dan twintig.
+6|h|What kind of race is the Vendée Globe?~Wat voor race is de Vendée Globe?|Sailing~Zeilen|Cycling~Wielrennen/Motor rally~Autorally/Ballooning~Ballonvaren|Alone around the world, without stopping.~Alleen rond de wereld, zonder te stoppen.
+6||How many holes are in a full round of golf?~Hoeveel holes telt een volledige ronde golf?|18|9/16/21|The 19th is the bar.~De 19e is de bar.
+7||What can a polyglot do?~Wat kan een polyglot?|Speak many languages~Veel talen spreken|Eat anything~Alles eten/Write with both hands~Met beide handen schrijven/Memorise numbers~Getallen onthouden|From the Greek for many tongues.~Van het Grieks voor veel tongen.
+7|h|Which of these is not an Indo-European language?~Welke van deze talen is niet Indo-Europees?|Hungarian~Hongaars|Persian~Perzisch/Greek~Grieks/Albanian~Albanees|It is related to Finnish.~Het is verwant met het Fins.
+7||How many letters are in the Greek alphabet?~Hoeveel letters telt het Griekse alfabet?|24|22/26/30|From alpha to omega.~Van alfa tot omega.
+7||How many dots can one braille cell have?~Hoeveel punten kan één brailleteken hebben?|Six~Zes|Four~Vier/Eight~Acht/Nine~Negen|Two columns of three.~Twee kolommen van drie.
+7||Afrikaans grew out of which language?~Uit welke taal is het Afrikaans ontstaan?|Dutch~Nederlands|German~Duits/English~Engels/Portuguese~Portugees|Speakers can often still read each other's language.~Sprekers kunnen elkaars taal vaak nog lezen.
+7|h|What is epistemology the study of?~Wat bestudeert de epistemologie?|Knowledge~Kennis|Letters~Brieven/Skin~De huid/Beauty~Schoonheid|How do we know what we know?~Hoe weten we wat we weten?
+7|h|Who wrote The Sorrow of Belgium?~Wie schreef Het verdriet van België?|Hugo Claus|Louis Paul Boon/Willem Elsschot/Tom Lanoye|Published in 1983.~Verschenen in 1983.
+7||In which language was Anne Frank's diary written?~In welke taal schreef Anne Frank haar dagboek?|Dutch~Nederlands|German~Duits/Yiddish~Jiddisch/French~Frans|She was born in Frankfurt but wrote in Dutch.~Ze werd geboren in Frankfurt maar schreef in het Nederlands.
+8|h|What is hexadecimal FF in ordinary numbers?~Wat is hexadecimaal FF in gewone cijfers?|255|256/1515/127|Fifteen times 16, plus 15.~Vijftien keer 16, plus 15.
+8||What insect was found inside a Harvard computer in 1947?~Welk insect werd in 1947 in een computer van Harvard gevonden?|A moth~Een mot|A beetle~Een kever/A spider~Een spin/A cockroach~Een kakkerlak|It was taped into the logbook as an actual bug.~Het werd als echte bug in het logboek geplakt.
+8||What colour is an aircraft's black box?~Welke kleur heeft de zwarte doos van een vliegtuig?|Orange~Oranje|Black~Zwart/Silver~Zilver/Yellow~Geel|So it is easier to find.~Zo is hij makkelijker te vinden.
+8||Which network was the forerunner of the internet?~Welk netwerk was de voorloper van het internet?|ARPANET|Minitel/Usenet/Ethernet|It linked its first computers in 1969.~Het verbond de eerste computers in 1969.
+8|h|What did the first text message say?~Wat stond er in het eerste sms-bericht?|Merry Christmas~Vrolijk kerstfeest|Hello world~Hallo wereld/Can you hear me?~Hoor je mij?/Testing~Test|Sent in the UK on 3 December 1992.~Verstuurd in het VK op 3 december 1992.
+8|h|Which company makes ThinkPad laptops today?~Welk bedrijf maakt vandaag ThinkPad-laptops?|Lenovo|IBM/Dell/HP|It bought the brand from IBM in 2005.~Het kocht het merk van IBM in 2005.
+8||Who is often called the first computer programmer?~Wie wordt vaak de eerste programmeur genoemd?|Ada Lovelace|Alan Turing/Grace Hopper/Charles Babbage|She was the daughter of Lord Byron.~Ze was de dochter van Lord Byron.
+9|h|Which animal has the largest brain?~Welk dier heeft het grootste brein?|Sperm whale~Potvis|Blue whale~Blauwe vinvis/Elephant~Olifant/Orca~Orka|Around 8 kilos.~Ongeveer 8 kilo.
+9||How many eyes do most spiders have?~Hoeveel ogen hebben de meeste spinnen?|Eight~Acht|Two~Twee/Four~Vier/Six~Zes|Many still see badly.~Veel spinnen zien toch slecht.
+9||Which mammal is covered in scales?~Welk zoogdier is bedekt met schubben?|Pangolin~Schubdier|Armadillo~Gordeldier/Porcupine~Stekelvarken/Platypus~Vogelbekdier|The scales are keratin, like fingernails.~De schubben zijn van keratine, zoals nagels.
+9||Which bird makes the longest migration?~Welke vogel maakt de langste trektocht?|Arctic tern~Noordse stern|Stork~Ooievaar/Swallow~Zwaluw/Wild goose~Wilde gans|From the Arctic to Antarctica and back.~Van de Noordpool naar Antarctica en terug.
+9|h|Which vertebrate lives the longest?~Welk gewerveld dier wordt het oudst?|Greenland shark~Groenlandse haai|Giant tortoise~Reuzenschildpad/Bowhead whale~Groenlandse walvis/Parrot~Papegaai|Probably well over 250 years.~Waarschijnlijk ruim 250 jaar.
+9|h|What is a narwhal's tusk?~Wat is de slagtand van een narwal?|A tooth~Een tand|A horn~Een hoorn/A bone~Een bot/Hair~Haar|It grows right through the lip.~Hij groeit dwars door de lip.
+9||How many humps does a dromedary have?~Hoeveel bulten heeft een dromedaris?|One~Eén|Two~Twee/Three~Drie/None~Geen|The Bactrian camel has two.~De kameel heeft er twee.
+9||What do you call an animal that eats both plants and meat?~Hoe noem je een dier dat planten en vlees eet?|Omnivore~Omnivoor|Herbivore~Herbivoor/Carnivore~Carnivoor/Insectivore~Insectivoor|Pigs, bears and pub visitors.~Varkens, beren en cafégangers.
+5||Pineapples grow on trees.~Ananassen groeien aan bomen.|F|They grow from a low plant on the ground.~Ze groeien uit een lage plant op de grond.
+5||Australia is wider than the Moon.~Australië is breder dan de maan.|T|About 4,000 km against 3,474 km.~Ongeveer 4.000 km tegen 3.474 km.
+5||Peanuts are nuts.~Pinda's zijn noten.|F|They are legumes, like peas.~Het zijn peulvruchten, zoals erwten.
+5||Monaco is smaller than Central Park.~Monaco is kleiner dan Central Park.|T|About 2 square km against 3.4.~Ongeveer 2 vierkante km tegen 3,4.
+5||Snakes can blink.~Slangen kunnen knipperen.|F|They have no eyelids.~Ze hebben geen oogleden.
+5||It has snowed in the Sahara.~Het heeft al gesneeuwd in de Sahara.|T|Several times around Aïn Séfra in Algeria.~Meerdere keren rond Aïn Séfra in Algerije.
+5|h|Reno, Nevada is further west than Los Angeles.~Reno in Nevada ligt westelijker dan Los Angeles.|T|The California coast bends a long way east.~De kust van Californië buigt ver naar het oosten.
+5||Van Gogh was rich and famous when he died.~Van Gogh was rijk en beroemd toen hij stierf.|F|He sold very little in his lifetime.~Hij verkocht tijdens zijn leven heel weinig.
+5||Old windows are thicker at the bottom because glass slowly flows.~Oude ramen zijn onderaan dikker omdat glas langzaam vloeit.|F|The glass was simply made unevenly.~Het glas was gewoon ongelijk gemaakt.
+5||Marie Antoinette is proven to have said "Let them eat cake".~Het is bewezen dat Marie Antoinette zei: "Laat ze taart eten".|F|There is no evidence she ever said it.~Er is geen bewijs dat ze het ooit zei.
+5||Paris has its own Statue of Liberty.~Parijs heeft een eigen Vrijheidsbeeld.|T|More than one, in fact.~Zelfs meer dan één.
+5||Sound can travel through empty space.~Geluid kan zich door de lege ruimte verplaatsen.|F|It needs something to travel through.~Het heeft een stof nodig om zich in te verplaatsen.
+5|h|Hippos ooze a red liquid that works as sunscreen.~Nijlpaarden scheiden een rode vloeistof af die werkt als zonnecrème.|T|It looks like blood but is harmless.~Het lijkt op bloed maar is onschuldig.
+5||There is a village called Hell in Norway.~Er is een dorp in Noorwegen dat Hell heet.|T|And yes, it freezes over every winter.~En ja, het vriest er elke winter.
+5|h|The Dutch national anthem mentions the King of Spain.~Het Nederlandse volkslied vermeldt de koning van Spanje.|T|William of Orange says he always honoured him.~Willem van Oranje zegt dat hij hem altijd heeft geëerd.
+5||Olympic gold medals are solid gold.~Olympische gouden medailles zijn van massief goud.|F|They are mostly silver with a gold coating.~Ze zijn vooral van zilver met een laagje goud.
+5|h|The designer of the Pringles can had some of his ashes buried in one.~De ontwerper van de Pringlesbus liet een deel van zijn as in zo'n bus begraven.|T|Fred Baur, in 2008.~Fred Baur, in 2008.
+5||Crocodiles can stick out their tongues.~Krokodillen kunnen hun tong uitsteken.|F|The tongue is held down by a membrane.~De tong zit vast met een vlies.
+5||Diamonds can burn.~Diamanten kunnen branden.|T|They are carbon, after all.~Ze bestaan immers uit koolstof.
+5||Sharks have no bones.~Haaien hebben geen botten.|T|Their skeleton is cartilage.~Hun skelet is van kraakbeen.
+5|h|At one point Russia and the US are less than 5 km apart.~Op één punt liggen Rusland en de VS minder dan 5 km uit elkaar.|T|Between the two Diomede Islands.~Tussen de twee Diomedeseilanden.
+5||Switzerland is a member of the European Union.~Zwitserland is lid van de Europese Unie.|F|It has separate agreements with the EU.~Het heeft aparte akkoorden met de EU.
+5||The Amazon flows into the Pacific Ocean.~De Amazone mondt uit in de Stille Oceaan.|F|It crosses Brazil to the Atlantic.~Ze stroomt door Brazilië naar de Atlantische Oceaan.
+5||Brussels sprouts grow along a tall stalk.~Spruitjes groeien langs een hoge stengel.|T|Dozens of them on one plant.~Tientallen op één plant.
+5||Elephants can jump.~Olifanten kunnen springen.|F|They always keep a foot on the ground.~Ze houden altijd een poot op de grond.
+5||Cats love sweet things because they taste sugar so well.~Katten houden van zoet omdat ze suiker zo goed proeven.|F|Cats can't taste sweetness at all.~Katten kunnen zoet helemaal niet proeven.
+5|h|Liechtenstein is surrounded only by countries without a coast.~Liechtenstein grenst alleen aan landen zonder kust.|T|Uzbekistan is the only other one.~Oezbekistan is het enige andere.
+5|h|Norway has won more Winter Olympic medals than any other country.~Noorwegen won meer medailles op de Winterspelen dan elk ander land.|T|With only about 5.5 million people.~Met maar zo'n 5,5 miljoen inwoners.
+5||Popcorn is a 20th-century invention.~Popcorn is een uitvinding van de 20e eeuw.|F|People in the Americas made it thousands of years ago.~In Amerika maakten mensen het al duizenden jaren geleden.
+5||White chocolate contains cocoa butter.~Witte chocolade bevat cacaoboter.|T|But no cocoa solids, hence the colour.~Maar geen cacaomassa, vandaar de kleur.
+5|h|Birds feel no burn from chilli peppers.~Vogels voelen de hitte van chilipepers niet.|T|So they happily spread the seeds.~Zo verspreiden ze vrolijk de zaden.
+5||A day on Mars lasts almost as long as a day on Earth.~Een dag op Mars duurt bijna even lang als op aarde.|T|About 24 hours and 40 minutes.~Ongeveer 24 uur en 40 minuten.
+5|h|Belgium once went more than 500 days without a full government.~België zat ooit meer dan 500 dagen zonder volwaardige regering.|T|541 days, in 2010 and 2011.~541 dagen, in 2010 en 2011.
+5||The Great Pyramid was built by the Romans.~De Grote Piramide werd gebouwd door de Romeinen.|F|It was already 2,500 years old in Roman times.~Ze was in de Romeinse tijd al 2.500 jaar oud.
+5|h|Sloths can hold their breath longer than dolphins.~Luiaards kunnen hun adem langer inhouden dan dolfijnen.|T|They slow their heart right down.~Ze vertragen hun hartslag enorm.
+5||The inventor of the telephone was from Canada by birth.~De uitvinder van de telefoon werd in Canada geboren.|F|Alexander Graham Bell was born in Edinburgh.~Alexander Graham Bell werd geboren in Edinburgh.
+5|h|The Netherlands has a mountain higher than 800 metres.~Nederland heeft een berg van meer dan 800 meter hoog.|T|Mount Scenery on the Caribbean island of Saba.~Mount Scenery op het Caribische eiland Saba.
+5||Spiders are insects.~Spinnen zijn insecten.|F|They are arachnids, with eight legs.~Het zijn spinachtigen, met acht poten.
+5||Tomato ketchup was once sold as medicine.~Tomatenketchup werd ooit verkocht als medicijn.|T|In the United States in the 1830s.~In de Verenigde Staten rond 1835.
+5||Your fingernails keep growing after you die.~Je vingernagels groeien door na je dood.|F|The skin shrinks back, so they look longer.~De huid trekt terug, waardoor ze langer lijken.`;
+/* Tables: [category, 'h' if hard, question, explanation, 'item=answer|...']. % is the item and @ the answer. The wrong
+   options are neighbouring answers, chosen the same way on every phone, so keep similar rows together. */
 const T=[
-[1,'What is the capital of %?','@ is the capital of %.','Norway=Oslo|Finland=Helsinki|Denmark=Copenhagen|Iceland=Reykjavik|Estonia=Tallinn|Latvia=Riga|Lithuania=Vilnius|Poland=Warsaw|Hungary=Budapest|Romania=Bucharest|Bulgaria=Sofia|Serbia=Belgrade|Slovenia=Ljubljana|Slovakia=Bratislava|Ukraine=Kyiv|Albania=Tirana|Malta=Valletta|Cyprus=Nicosia|Portugal=Lisbon|Egypt=Cairo|Morocco=Rabat|Kenya=Nairobi|Ghana=Accra|Nigeria=Abuja|Senegal=Dakar|Ethiopia=Addis Ababa|Zambia=Lusaka|Madagascar=Antananarivo|Vietnam=Hanoi|the Philippines=Manila|South Korea=Seoul|Mongolia=Ulaanbaatar|Nepal=Kathmandu|Pakistan=Islamabad|Iran=Tehran|Iraq=Baghdad|Lebanon=Beirut|Jordan=Amman|Qatar=Doha|Oman=Muscat|Peru=Lima|Chile=Santiago|Colombia=Bogotá|Ecuador=Quito|Uruguay=Montevideo|Paraguay=Asunción|Venezuela=Caracas|Cuba=Havana|Jamaica=Kingston|Costa Rica=San José'],
-[1,'In which country would you find %?','You would find % in @.','Angkor Wat=Cambodia|the Taj Mahal=India|Borobudur temple=Indonesia|the Petronas Towers=Malaysia|Ha Long Bay=Vietnam|Mount Fuji=Japan|Machu Picchu=Peru|Chichen Itza=Mexico|the CN Tower=Canada|the Easter Island statues=Chile|Table Mountain=South Africa|the Serengeti=Tanzania|Abu Simbel=Egypt|the Hagia Sophia=Turkey|the Burj Khalifa=the United Arab Emirates|Neuschwanstein Castle=Germany|Stonehenge=England|the Blarney Stone=Ireland|the Alhambra=Spain|the Acropolis=Greece|the Little Mermaid statue=Denmark|the Atomium=Belgium|Uluru=Australia|Milford Sound=New Zealand'],
-[0,'Which country is % from?','@ is the home of %.','paella=Spain|bacalhau=Portugal|ratatouille=France|risotto=Italy|moussaka=Greece|goulash=Hungary|pierogi=Poland|beef Stroganoff=Russia|Wiener schnitzel=Austria|cheese fondue=Switzerland|waterzooi=Belgium|the stroopwafel=the Netherlands|smørrebrød=Denmark|gravlax=Sweden|haggis=Scotland|poutine=Canada|ceviche=Peru|feijoada=Brazil|mole poblano=Mexico|jerk chicken=Jamaica|biltong=South Africa|the tagine=Morocco|injera bread=Ethiopia|nasi goreng=Indonesia|pad thai=Thailand|pho=Vietnam|kimchi=Korea|okonomiyaki=Japan|Peking duck=China|vindaloo=India'],
-[0,'What is % made from?','The main ingredient of % is @.','rum=sugar cane|cider=apples|sake=rice|perry=pears|mead=honey|bourbon=corn|single malt Scotch=barley|slivovitz=plums|limoncello=lemons|Kahlúa=coffee'],
-[0,'What is the main alcohol in a %?','A % is made with @.','margarita=tequila|daiquiri=rum|Manhattan=whiskey|cosmopolitan=vodka|Tom Collins=gin|pisco sour=pisco|caipirinha=cachaça|sidecar=cognac|Bellini=prosecco|Moscow mule=vodka|piña colada=rum|Bloody Mary=vodka|gimlet=gin'],
-[0,'Which country does % cheese come from?','% cheese comes from @.','Gouda=the Netherlands|Camembert=France|halloumi=Cyprus|Stilton=England|Parmesan=Italy|Gruyère=Switzerland|Jarlsberg=Norway|Havarti=Denmark'],
-[0,'What does the pasta name % mean?','The pasta name % means @.','farfalle=butterflies|linguine=little tongues|vermicelli=little worms|orecchiette=little ears|penne=quills|conchiglie=shells|spaghetti=little strings'],
-[0,'Which country is % beer from?','% beer comes from @.','Heineken=the Netherlands|Stella Artois=Belgium|Carlsberg=Denmark|Peroni=Italy|Estrella Damm=Spain|Guinness=Ireland|Corona=Mexico|Red Stripe=Jamaica|Moosehead=Canada|Foster\'s=Australia|Asahi=Japan|Tsingtao=China|Tiger=Singapore|Singha=Thailand|Kingfisher=India'],
-[2,'What is the chemical symbol for %?','The chemical symbol for % is @.','gold=Au|silver=Ag|iron=Fe|lead=Pb|tin=Sn|copper=Cu|zinc=Zn|nickel=Ni|mercury=Hg|sodium=Na|potassium=K|calcium=Ca|magnesium=Mg|helium=He|neon=Ne|chlorine=Cl|silicon=Si|oxygen=O'],
-[2,'What does % study?','The subject of % is @.','ornithology=birds|entomology=insects|ichthyology=fish|herpetology=reptiles and amphibians|mycology=fungi|botany=plants|palaeontology=fossils|seismology=earthquakes|meteorology=the weather|speleology=caves|dermatology=skin|cardiology=the heart|haematology=blood|nephrology=the kidneys|neurology=the nervous system|cetology=whales and dolphins'],
-[2,'Which scientist is best known for %?','@ is best known for %.','relativity=Albert Einstein|the laws of motion=Isaac Newton|the uncertainty principle=Werner Heisenberg|a cat in a box=Erwin Schrödinger|putting the Sun at the centre=Nicolaus Copernicus|natural selection=Charles Darwin|breeding pea plants=Gregor Mendel|the smallpox vaccine=Edward Jenner|pasteurisation=Louis Pasteur|the periodic table=Dmitri Mendeleev|inventing dynamite=Alfred Nobel'],
-[2,'Which unit measures %?','The unit of % is the @.','force=newton|power=watt|energy=joule|frequency=hertz|pressure=pascal|electric current=ampere|voltage=volt|electric charge=coulomb|luminous intensity=candela|absolute temperature=kelvin'],
-[2,'What is the common name for the %?','The % is better known as the @.','femur=thigh bone|patella=kneecap|tibia=shin bone|clavicle=collarbone|sternum=breastbone|scapula=shoulder blade|mandible=jawbone|cranium=skull|coccyx=tailbone'],
-[2,'Which planet %?','@ is the planet that %.','is closest to the Sun=Mercury|is the hottest=Venus|has the tallest volcano=Mars|is the largest=Jupiter|is less dense than water=Saturn|spins on its side=Uranus|is furthest from the Sun=Neptune'],
-[3,'% is best known as the singer of which band?','% sang with @.','Mick Jagger=The Rolling Stones|Roger Daltrey=The Who|Robert Plant=Led Zeppelin|Jim Morrison=The Doors|Steven Tyler=Aerosmith|Debbie Harry=Blondie|Bono=U2|Robert Smith=The Cure|Morrissey=The Smiths|Ian Curtis=Joy Division|Axl Rose=Guns N\' Roses|James Hetfield=Metallica|Michael Stipe=R.E.M.|Kurt Cobain=Nirvana|Eddie Vedder=Pearl Jam|Billie Joe Armstrong=Green Day|Dolores O\'Riordan=The Cranberries|Gwen Stefani=No Doubt|Liam Gallagher=Oasis|Damon Albarn=Blur|Thom Yorke=Radiohead|Chris Martin=Coldplay|Brandon Flowers=The Killers|Alex Turner=Arctic Monkeys|Win Butler=Arcade Fire'],
-[3,'Who directed %?','@ directed %.','Psycho=Alfred Hitchcock|The Godfather=Francis Ford Coppola|The Shining=Stanley Kubrick|Goodfellas=Martin Scorsese|Alien=Ridley Scott|E.T.=Steven Spielberg|Edward Scissorhands=Tim Burton|Fargo=the Coen brothers|Kill Bill=Quentin Tarantino|Fight Club=David Fincher|Moulin Rouge!=Baz Luhrmann|Spirited Away=Hayao Miyazaki|The Lord of the Rings trilogy=Peter Jackson|Inception=Christopher Nolan|The Grand Budapest Hotel=Wes Anderson|Get Out=Jordan Peele|the 2021 film Dune=Denis Villeneuve|the 2023 film Barbie=Greta Gerwig'],
-[3,'Which actor played %?','@ played %.','Jack Sparrow=Johnny Depp|Neo in The Matrix=Keanu Reeves|the first Indiana Jones on film=Harrison Ford|Forrest Gump=Tom Hanks|Rocky Balboa=Sylvester Stallone|John McClane in Die Hard=Bruce Willis|the Terminator=Arnold Schwarzenegger|the Dude in The Big Lebowski=Jeff Bridges|Hannibal Lecter in The Silence of the Lambs=Anthony Hopkins|Gollum=Andy Serkis|Wolverine in X-Men=Hugh Jackman|Iron Man=Robert Downey Jr.|Borat=Sacha Baron Cohen|Katniss Everdeen=Jennifer Lawrence|Hermione in the Harry Potter films=Emma Watson|Ellen Ripley in Alien=Sigourney Weaver|the 1964 Mary Poppins=Julie Andrews'],
-[3,'Who composed %?','@ composed %.','The Four Seasons=Vivaldi|Messiah=Handel|The Magic Flute=Mozart|Swan Lake=Tchaikovsky|the opera Carmen=Bizet|Aida=Verdi|the Ring Cycle=Wagner|Madama Butterfly=Puccini|the Peer Gynt suites=Grieg|Boléro=Ravel|The Planets=Holst'],
-[4,'What year was %?','The year of % was @.','the Battle of Hastings=1066|the sealing of Magna Carta=1215|the first voyage of Columbus=1492|the Great Fire of London=1666|the US Declaration of Independence=1776|the Battle of Waterloo=1815|the start of the reign of Queen Victoria=1837|the start of the American Civil War=1861|the founding of Canada as a country=1867|the opening of the Suez Canal=1869|the opening of the Eiffel Tower=1889|the first flight of the Wright brothers=1903|the Russian Revolution=1917|the Wall Street Crash=1929|the start of the Spanish Civil War=1936|the end of the Second World War=1945|the independence of India=1947|the accession of Queen Elizabeth II=1952|the assassination of John F. Kennedy=1963|the first Moon landing=1969|the Chernobyl disaster=1986|the break-up of the Soviet Union=1991|the election of Nelson Mandela as president=1994|the arrival of euro notes and coins=2002|the last flight of Concorde=2003'],
-[4,'Which country did % lead?','% was a leader of @.','Winston Churchill=Britain|Charles de Gaulle=France|Francisco Franco=Spain|António Salazar=Portugal|Otto von Bismarck=Germany|Lech Wałęsa=Poland|Josip Broz Tito=Yugoslavia|Catherine the Great=Russia|Kemal Atatürk=Turkey|Golda Meir=Israel|Indira Gandhi=India|Mao Zedong=China|Ho Chi Minh=Vietnam|Emperor Hirohito=Japan|Haile Selassie=Ethiopia|Nelson Mandela=South Africa|Fidel Castro=Cuba|Juan Perón=Argentina|Pierre Trudeau=Canada'],
-[4,'Which people built %?','@ built %.','Tenochtitlan=the Aztecs|the city of Chichen Itza=the Maya|the capital at Cusco=the Inca|the Colosseum=the Romans|the Parthenon=the ancient Greeks|the city of Petra=the Nabataeans|Persepolis=the Persians|Carthage=the Phoenicians|Angkor Wat=the Khmer|the tombs in the Valley of the Kings=the ancient Egyptians'],
-[4,'Who painted %?','@ painted %.','the Mona Lisa=Leonardo da Vinci|The Birth of Venus=Sandro Botticelli|The Garden of Earthly Delights=Hieronymus Bosch|The Night Watch=Rembrandt|Girl with a Pearl Earring=Johannes Vermeer|the Water Lilies series=Claude Monet|The Starry Night=Vincent van Gogh|The Scream=Edvard Munch|The Kiss, covered in gold leaf=Gustav Klimt|Guernica=Pablo Picasso|The Persistence of Memory=Salvador Dalí|The Son of Man=René Magritte|Nighthawks=Edward Hopper|American Gothic=Grant Wood|Campbell\'s Soup Cans=Andy Warhol'],
-[6,'Which sport uses the term %?','The term % comes from @.','googly=cricket|home run=baseball|touchdown=American football|scrum=rugby|slam dunk=basketball|puck=ice hockey|birdie=golf|shuttlecock=badminton|cue ball=snooker|oche=darts|spare=ten-pin bowling|checkmate=chess|épée=fencing|uppercut=boxing|mawashi=sumo|pommel horse=gymnastics|tumble turn=swimming|coxswain=rowing|spinnaker=sailing|peloton=cycling|dressage=horse riding|half-pipe=snowboarding|telemark landing=ski jumping|hog line=curling'],
-[6,'% is famous for which sport?','% is famous for @.','Serena Williams=tennis|Tiger Woods=golf|Michael Phelps=swimming|Simone Biles=gymnastics|Mo Farah=distance running|Tadej Pogačar=cycling|Wayne Gretzky=ice hockey|Michael Jordan=basketball|Babe Ruth=baseball|Tom Brady=American football|Lionel Messi=football|Jonah Lomu=rugby|Sachin Tendulkar=cricket|Mike Tyson=boxing|Phil Taylor=darts|Ronnie O\'Sullivan=snooker|Magnus Carlsen=chess|Ayrton Senna=Formula 1|Valentino Rossi=motorcycle racing|Mikaela Shiffrin=alpine skiing|Tony Hawk=skateboarding|Kelly Slater=surfing'],
-[6,'The football club % plays in which country?','% plays in @.','Ajax=the Netherlands|Club Brugge=Belgium|Bayern Munich=Germany|Olympique Lyonnais=France|Real Betis=Spain|Benfica=Portugal|Juventus=Italy|Celtic=Scotland|Red Star Belgrade=Serbia|Olympiacos=Greece|Galatasaray=Turkey|Boca Juniors=Argentina|Flamengo=Brazil'],
-[6,'Which city hosted the % Summer Olympics?','@ hosted the % Summer Olympics.','1968=Mexico City|1972=Munich|1976=Montreal|1980=Moscow|1984=Los Angeles|1988=Seoul|1992=Barcelona|1996=Atlanta|2000=Sydney|2004=Athens|2008=Beijing|2012=London|2016=Rio de Janeiro|2024=Paris'],
-[7,'English got the word % from which language?','English got the word % from @.','tsunami=Japanese|taekwondo=Korean|jungle=Hindi|kiosk=Turkish|alcohol=Arabic|safari=Swahili|democracy=Greek|piano=Italian|siesta=Spanish|marmalade=Portuguese|ballet=French|poltergeist=German|yacht=Dutch|fjord=Norwegian|sauna=Finnish|paprika=Hungarian|vodka=Russian|whisky=Gaelic|kayak=Inuit|chocolate=Nahuatl|taboo=Tongan'],
-[7,'What is % the fear of?','% is the fear of @.','arachnophobia=spiders|ophidiophobia=snakes|cynophobia=dogs|ailurophobia=cats|coulrophobia=clowns|claustrophobia=confined spaces|nyctophobia=the dark|pyrophobia=fire|trypophobia=clusters of holes|xenophobia=strangers|bibliophobia=books'],
-[7,'Who wrote %?','@ wrote %.','Pride and Prejudice=Jane Austen|Jane Eyre=Charlotte Brontë|Wuthering Heights=Emily Brontë|Frankenstein=Mary Shelley|Dracula=Bram Stoker|Great Expectations=Charles Dickens|Les Misérables=Victor Hugo|War and Peace=Leo Tolstoy|Crime and Punishment=Fyodor Dostoevsky|Don Quixote=Miguel de Cervantes|Moby-Dick=Herman Melville|The Great Gatsby=F. Scott Fitzgerald|The Old Man and the Sea=Ernest Hemingway|To Kill a Mockingbird=Harper Lee|Ulysses=James Joyce|The Trial=Franz Kafka|Nineteen Eighty-Four=George Orwell|Brave New World=Aldous Huxley|The Hobbit=J.R.R. Tolkien|Murder on the Orient Express=Agatha Christie|One Hundred Years of Solitude=Gabriel García Márquez|The Handmaid\'s Tale=Margaret Atwood|the novel The Shining=Stephen King|The Hitchhiker\'s Guide to the Galaxy=Douglas Adams|The Da Vinci Code=Dan Brown'],
-[7,'How do you say thank you in %?','Thank you in % is @.','Spanish=gracias|Portuguese=obrigado|Italian=grazie|French=merci|German=danke|Dutch=dank je|Swedish=tack|Polish=dziękuję|Russian=spasibo|Greek=efcharistó|Japanese=arigato|Welsh=diolch'],
-[8,'Which country does the brand % come from?','% comes from @.','Nokia=Finland|IKEA=Sweden|Bang & Olufsen=Denmark|Philips=the Netherlands|Godiva=Belgium|Siemens=Germany|Red Bull=Austria|Nestlé=Switzerland|Škoda=Czechia|Michelin=France|Zara=Spain|Ferrari=Italy|Rolls-Royce=Britain|Ryanair=Ireland|BlackBerry=Canada|Havaianas=Brazil|Billabong=Australia|Emirates=the United Arab Emirates|Tata=India|Huawei=China|Samsung=South Korea|Acer=Taiwan|Toyota=Japan'],
-[8,'Who founded or co-founded %?','@ founded or co-founded %.','Microsoft=Bill Gates|Facebook=Mark Zuckerberg|Twitter=Jack Dorsey|LinkedIn=Reid Hoffman|Wikipedia=Jimmy Wales|SpaceX=Elon Musk|Dell=Michael Dell|Alibaba=Jack Ma|Virgin=Richard Branson|Walmart=Sam Walton|IKEA=Ingvar Kamprad|The Body Shop=Anita Roddick|Spanx=Sara Blakely|the Linux project=Linus Torvalds'],
-[8,'In what year did % first come out?','% first came out in @.','the Sony Walkman=1979|the Apple Macintosh=1984|the Game Boy=1989|the PlayStation=1994|Windows 95=1995|the iPod=2001|Facebook=2004|YouTube=2005|Twitter=2006|Spotify=2008|Instagram=2010|Snapchat=2011|the Nintendo Switch=2017|ChatGPT=2022'],
-[8,'Which video game series stars %?','% stars in @.','Lara Croft=Tomb Raider|Nathan Drake=Uncharted|Master Chief=Halo|Gordon Freeman=Half-Life|Solid Snake=Metal Gear|Kratos=God of War|Geralt of Rivia=The Witcher|Ezio Auditore=Assassin\'s Creed|Link=The Legend of Zelda|Samus Aran=Metroid|Pikachu=Pokémon|Cloud Strife=Final Fantasy|Ryu=Street Fighter|Sub-Zero=Mortal Kombat'],
-[8,'What does the file type % usually hold?','Files ending in % usually hold @.','MP3=sound|JPG=a photo|MP4=video|ZIP=compressed files|XLSX=a spreadsheet|PPTX=a slide show|DOCX=a text document|HTML=a web page|TTF=a font'],
-[9,'What is a baby % called?','A baby % is called @.','goat=a kid|sheep=a lamb|horse=a foal|deer=a fawn|pig=a piglet|seal=a pup|hare=a leveret|goose=a gosling|swan=a cygnet|owl=an owlet|eagle=an eaglet|eel=an elver|frog=a tadpole|elephant=a calf'],
-[9,'What is a group of % called?','A group of % is called @.','geese=a gaggle|wolves=a pack|lions=a pride|fish=a school|monkeys=a troop|rhinos=a crash|giraffes=a tower|zebras=a dazzle|hippos=a bloat|jellyfish=a smack|ravens=an unkindness|larks=an exaltation|starlings=a murmuration|hedgehogs=an array|ferrets=a business|moles=a labour'],
-[9,'What is a female % called?','A female % is called @.','horse=a mare|fox=a vixen|pig=a sow|sheep=a ewe|deer=a doe|chicken=a hen|swan=a pen|peafowl=a peahen|tiger=a tigress'],
-[9,'Which country does the % come from?','The % comes from @.','chihuahua=Mexico|Akita=Japan|pug=China|dachshund=Germany|beagle=England|Komondor=Hungary|Samoyed=Russia|Newfoundland dog=Canada|Saint Bernard=Switzerland|Schipperke=Belgium|kiwi bird=New Zealand|ring-tailed lemur=Madagascar|Komodo dragon=Indonesia|Tasmanian devil=Australia'],
-[9,'Which animals does the word % describe?','The word % describes @.','canine=dogs|feline=cats|bovine=cattle|equine=horses|porcine=pigs|ovine=sheep|caprine=goats|ursine=bears|vulpine=foxes|lupine=wolves|leonine=lions|simian=monkeys and apes|avian=birds|aquiline=eagles|corvine=crows'],
-[9,'What is the home of a % called?','The home of a % is called @.','badger=a sett|otter=a holt|beaver=a lodge|squirrel=a drey|hare=a form|golden eagle=an eyrie|honey bee=a hive|rabbit=a warren'],
+[1,'h',`What is the currency of %?~Wat is de munteenheid van %?`,`The currency of % is the @.~De munteenheid van % is de @.`,`Japan=yen|China=yuan|South Korea~Zuid-Korea=won|Thailand=baht|Vietnam=dong|Malaysia~Maleisië=ringgit|Mongolia~Mongolië=tugrik|Kazakhstan~Kazachstan=tenge|Georgia~Georgië=lari|Russia~Rusland=rouble~roebel|Ukraine~Oekraïne=hryvnia|Poland~Polen=zloty|Hungary~Hongarije=forint|Czechia~Tsjechië=koruna~kroon|Switzerland~Zwitserland=franc~frank|Turkey~Turkije=lira|Israel~Israël=shekel~sjekel|Morocco~Marokko=dirham|Nigeria=naira|Ethiopia~Ethiopië=birr|South Africa~Zuid-Afrika=rand|Brazil~Brazilië=real|Guatemala=quetzal`],
+[1,'h',`What is the capital of %?~Wat is de hoofdstad van %?`,`@ is the capital of %.~@ is de hoofdstad van %.`,`Belarus=Minsk|Moldova~Moldavië=Chisinau|Georgia~Georgië=Tbilisi|Armenia~Armenië=Yerevan~Jerevan|Azerbaijan~Azerbeidzjan=Baku~Bakoe|Uzbekistan~Oezbekistan=Tashkent~Tasjkent|Kyrgyzstan~Kirgizië=Bishkek~Bisjkek|Bhutan=Thimphu|Laos=Vientiane|Cambodia~Cambodja=Phnom Penh|Papua New Guinea~Papoea-Nieuw-Guinea=Port Moresby|Fiji=Suva|Suriname=Paramaribo|Guyana=Georgetown|Honduras=Tegucigalpa|Nicaragua=Managua|Burkina Faso=Ouagadougou|Rwanda=Kigali|Angola=Luanda|Mozambique=Maputo|Botswana=Gaborone|Namibia~Namibië=Windhoek`],
+[1,'',`Which river runs through %?~Welke rivier stroomt door %?`,`The river through % is the @.~De rivier door % is de @.`,`Paris~Parijs=Seine|Bordeaux=Garonne|London~Londen=Thames~Theems|Antwerp~Antwerpen=Scheldt~Schelde|Liège~Luik=Meuse~Maas|Cologne~Keulen=Rhine~Rijn|Hamburg=Elbe|Berlin~Berlijn=Spree|Prague~Praag=Vltava~Moldau|Warsaw~Warschau=Vistula~Weichsel|Vienna~Wenen=Danube~Donau|Turin~Turijn=Po|Florence=Arno|Rome=Tiber|Seville~Sevilla=Guadalquivir|Lisbon~Lissabon=Tagus~Taag|Cairo~Caïro=Nile~Nijl|New Orleans=Mississippi|Montreal=Saint Lawrence~Saint Lawrence`],
+[0,'',`What is the main ingredient of %?~Wat is het hoofdingrediënt van %?`,`The main ingredient of % is @.~Het hoofdingrediënt van % is @.`,`tahini~tahin=sesame seeds~sesamzaad|falafel=chickpeas~kikkererwten|baba ganoush=aubergine|tzatziki=yoghurt|guacamole=avocado|tapenade=olives~olijven|gazpacho=tomatoes~tomaten|sauerkraut~zuurkool=white cabbage~witte kool|rösti=potatoes~aardappelen|polenta=cornmeal~maismeel|couscous=wheat~tarwe|tapioca=cassava~cassave|tempeh=soybeans~sojabonen|black pudding~bloedworst=blood~bloed|caviar~kaviaar=fish eggs~viseitjes`],
+[0,'h',`The wine region % is in which country?~In welk land ligt de wijnstreek %?`,`% is a wine region in @.~% is een wijnstreek in @.`,`Chablis=France~Frankrijk|Rioja=Spain~Spanje|Douro=Portugal|Chianti=Italy~Italië|Moselle~Moezel=Germany~Duitsland|Wachau=Austria~Oostenrijk|Tokaj=Hungary~Hongarije|Napa Valley=the United States~de Verenigde Staten|Okanagan=Canada|Mendoza=Argentina~Argentinië|Maipo=Chile~Chili|Stellenbosch=South Africa~Zuid-Afrika|Barossa=Australia~Australië|Marlborough=New Zealand~Nieuw-Zeeland`],
+[0,'',`Which country does the drink % come from?~Uit welk land komt de drank %?`,`The drink % comes from @.~De drank % komt uit @.`,`ouzo=Greece~Griekenland|raki=Turkey~Turkije|grappa=Italy~Italië|pastis=France~Frankrijk|sherry=Spain~Spanje|port=Portugal|advocaat=the Netherlands~Nederland|Jägermeister=Germany~Duitsland|Becherovka=Czechia~Tsjechië|Pimm's=England~Engeland|Drambuie=Scotland~Schotland|Baileys=Ireland~Ierland|mezcal=Mexico|cachaça=Brazil~Brazilië|soju=Korea`],
+[2,'h',`Which element has atomic number %?~Welk element heeft atoomnummer %?`,`Element number % is @.~Element nummer % is @.`,`1=hydrogen~waterstof|2=helium|6=carbon~koolstof|7=nitrogen~stikstof|8=oxygen~zuurstof|10=neon|13=aluminium|20=calcium|26=iron~ijzer|29=copper~koper|47=silver~zilver|79=gold~goud|80=mercury~kwik|82=lead~lood|92=uranium`],
+[2,'',`What does a % measure?~Wat meet een %?`,`A % measures @.~Een % meet @.`,`barometer=air pressure~luchtdruk|anemometer=wind speed~windsnelheid|hygrometer=humidity~luchtvochtigheid|seismograph~seismograaf=earthquakes~aardbevingen|altimeter=height~hoogte|odometer~kilometerteller=distance travelled~afgelegde afstand|tachometer~toerenteller=engine revs~toerental|dynamometer=force~kracht|calorimeter=heat~warmte|photometer~fotometer=light~licht|sphygmomanometer~sfygmomanometer=blood pressure~bloeddruk`],
+[2,'',`% is a moon of which planet or dwarf planet?~% is een maan van welke planeet of dwergplaneet?`,`% orbits @.~% draait rond @.`,`Phobos=Mars|Europa=Jupiter|Titan=Saturn~Saturnus|Titania=Uranus|Triton=Neptune~Neptunus|Charon=Pluto`],
+[2,'h',`Which everyday name goes with the formula %?~Welke gewone naam hoort bij de formule %?`,`The formula % is @.~De formule % is @.`,`NH3=ammonia~ammoniak|CH4=methane~methaan|N2O=laughing gas~lachgas|O3=ozone~ozon|CO=carbon monoxide~koolmonoxide|HCl=hydrochloric acid~zoutzuur|H2SO4=sulphuric acid~zwavelzuur|H2O2=hydrogen peroxide~waterstofperoxide|C2H5OH=drinking alcohol~drinkalcohol|NaHCO3=baking soda~zuiveringszout|CaCO3=chalk~krijt|SiO2=quartz~kwarts|Fe2O3=rust~roest`],
+[3,'',`Who had a hit with "%"?~Wie scoorde een hit met "%"?`,`"%" is by @.~"%" is van @.`,`Like a Prayer=Madonna|Respect=Aretha Franklin|Jolene=Dolly Parton|Superstition=Stevie Wonder|No Woman, No Cry=Bob Marley|Space Oddity=David Bowie|Rocket Man=Elton John|Billie Jean=Michael Jackson|Ne me quitte pas=Jacques Brel|La Vie en rose=Édith Piaf|Formidable=Stromae|99 Luftballons=Nena|Das Model=Kraftwerk|Take On Me=a-ha|Sweet Dreams=Eurythmics|Every Breath You Take=The Police|Hotel California=Eagles|Africa=Toto|Losing My Religion=R.E.M.|Under the Bridge=Red Hot Chili Peppers|Creep=Radiohead|Wonderwall=Oasis|Seven Nation Army=The White Stripes|Crazy in Love=Beyoncé|Rolling in the Deep=Adele|Shake It Off=Taylor Swift|Bad Guy=Billie Eilish|Blinding Lights=The Weeknd`],
+[3,'',`In which city is the series % set?~In welke stad speelt de serie % zich af?`,`The series % is set in @.~De serie % speelt zich af in @.`,`The Wire=Baltimore|Breaking Bad=Albuquerque|Frasier=Seattle|Cheers=Boston|Dexter=Miami|The Bear=Chicago|Friends=New York|Full House=San Francisco|Peaky Blinders=Birmingham|Derry Girls=Derry|Money Heist~La casa de papel=Madrid|Lupin=Paris~Parijs`],
+[3,'h',`Which film won the Oscar for Best Picture in %?~Welke film won in % de Oscar voor beste film?`,`The winner in % was @.~De winnaar in % was @.`,`1994=Schindler's List|1995=Forrest Gump|1996=Braveheart|1999=Shakespeare in Love|2000=American Beauty|2001=Gladiator|2002=A Beautiful Mind|2003=Chicago|2005=Million Dollar Baby|2008=No Country for Old Men|2009=Slumdog Millionaire|2011=The King's Speech|2012=The Artist|2014=12 Years a Slave|2017=Moonlight|2018=The Shape of Water|2024=Oppenheimer`],
+[4,'h',`What year was %?~In welk jaar was %?`,`The year of % was @.~Het jaar van % was @.`,`the coronation of Charlemagne~de keizerskroning van Karel de Grote=800|the Battle of the Golden Spurs~de Guldensporenslag=1302|the fall of Constantinople~de val van Constantinopel=1453|the start of the Reformation~het begin van de Reformatie=1517|the Spanish Armada~de Spaanse Armada=1588|the Peace of Westphalia~de Vrede van Westfalen=1648|the Battle of Trafalgar~de Slag bij Trafalgar=1805|the Belgian Revolution~de Belgische Revolutie=1830|the opening of the Panama Canal~de opening van het Panamakanaal=1914|the Treaty of Versailles~het Verdrag van Versailles=1919|D-Day=1944|the founding of NATO~de oprichting van de NAVO=1949|the Treaty of Rome~het Verdrag van Rome=1957|the building of the Berlin Wall~de bouw van de Berlijnse Muur=1961|the Cuban Missile Crisis~de Cubacrisis=1962|the first heart transplant~de eerste harttransplantatie=1967|the discovery of the Titanic wreck~de ontdekking van het wrak van de Titanic=1985|the reunification of Germany~de hereniging van Duitsland=1990|the signing of the Maastricht Treaty~de ondertekening van het Verdrag van Maastricht=1992|the birth of Dolly the cloned sheep~de geboorte van het gekloonde schaap Dolly=1996`],
+[4,'',`Who was known as %?~Wie stond bekend als %?`,`@ was known as %.~@ stond bekend als %.`,`the Sun King~de Zonnekoning=Louis XIV~Lodewijk XIV|the Virgin Queen~de Maagdelijke Koningin=Elizabeth I|the Lionheart~Leeuwenhart=Richard I|the Conqueror~de Veroveraar=William I of England~Willem I van Engeland|the Terrible~de Verschrikkelijke=Ivan IV|the Magnificent~de Prachtlievende=Suleiman I~Süleyman I|the Maid of Orléans~de Maagd van Orléans=Joan of Arc~Jeanne d'Arc|the Lady with the Lamp~de Dame met de Lamp=Florence Nightingale|the Iron Lady~de IJzeren Dame=Margaret Thatcher|the Iron Chancellor~de IJzeren Kanselier=Otto von Bismarck|the Desert Fox~de Woestijnvos=Erwin Rommel|the Red Baron~de Rode Baron=Manfred von Richthofen|the Mad Monk~de Waanzinnige Monnik=Rasputin~Raspoetin|the Little Corporal~de Kleine Korporaal=Napoleon|the Liberator of South America~de Bevrijder van Zuid-Amerika=Simón Bolívar`],
+[4,'',`Who was the Greek god or goddess of %?~Wie was de Griekse god of godin van %?`,`@ was the Greek deity of %.~@ was de Griekse godheid van %.`,`the sea~de zee=Poseidon|the underworld~de onderwereld=Hades|war~de oorlog=Ares|wine~de wijn=Dionysus~Dionysos|fire and forging~het vuur en de smeedkunst=Hephaestus~Hephaistos|messengers and thieves~boodschappers en dieven=Hermes|love~de liefde=Aphrodite|wisdom~de wijsheid=Athena|the hunt~de jacht=Artemis|the harvest~de oogst=Demeter|marriage~het huwelijk=Hera`],
+[6,'h',`Who won the men's football World Cup in %?~Wie won het WK voetbal voor mannen in %?`,`The world champions of % were @.~De wereldkampioen van % was @.`,`1950=Uruguay|1954=West Germany~West-Duitsland|1966=England~Engeland|1978=Argentina~Argentinië|1994=Brazil~Brazilië|1998=France~Frankrijk|2006=Italy~Italië|2010=Spain~Spanje`],
+[6,'',`In which city would you find %?~In welke stad vind je %?`,`You will find % in @.~Je vindt % in @.`,`Camp Nou=Barcelona|Santiago Bernabéu=Madrid|Estádio da Luz=Lisbon~Lissabon|San Siro=Milan~Milaan|Stade Vélodrome=Marseille|Signal Iduna Park=Dortmund|the Johan Cruijff Arena~de Johan Cruijff Arena=Amsterdam|the Jan Breydel Stadium~het Jan Breydelstadion=Bruges~Brugge|Anfield=Liverpool|Old Trafford=Manchester|Wembley=London~Londen|Celtic Park=Glasgow|the Principality Stadium~het Principality Stadium=Cardiff|La Bombonera=Buenos Aires|Maracanã=Rio de Janeiro|Fenway Park=Boston|Wrigley Field=Chicago`],
+[6,'',`Which city do the % of ice hockey's NHL play for?~Voor welke stad spelen de % in de NHL-ijshockeycompetitie?`,`The % play for @.~De % spelen voor @.`,`Maple Leafs=Toronto|Senators=Ottawa|Jets=Winnipeg|Flames=Calgary|Oilers=Edmonton|Canucks=Vancouver|Kraken=Seattle|Bruins=Boston|Sabres=Buffalo|Penguins=Pittsburgh|Red Wings=Detroit|Blackhawks=Chicago|Predators=Nashville`],
+[6,'',`In which country is the racing circuit %?~In welk land ligt het racecircuit %?`,`The circuit % is in @.~Het circuit % ligt in @.`,`Spa-Francorchamps=Belgium~België|Zandvoort=the Netherlands~Nederland|Monza=Italy~Italië|Silverstone=Great Britain~Groot-Brittannië|Spielberg=Austria~Oostenrijk|Magny-Cours=France~Frankrijk|Gilles Villeneuve=Canada|Interlagos=Brazil~Brazilië|Suzuka=Japan|Marina Bay=Singapore|Albert Park=Australia~Australië`],
+[7,'',`What does the Latin % mean?~Wat betekent het Latijnse %?`,`The Latin % means @.~Het Latijnse % betekent @.`,`carpe diem=seize the day~pluk de dag|memento mori=remember you will die~gedenk te sterven|cogito ergo sum=I think, therefore I am~ik denk, dus ik ben|veni, vidi, vici=I came, I saw, I conquered~ik kwam, ik zag, ik overwon|alea iacta est=the die is cast~de teerling is geworpen|in vino veritas=there is truth in wine~in de wijn schuilt waarheid|vox populi=the voice of the people~de stem van het volk|mea culpa=my fault~mijn schuld|tabula rasa=a clean slate~een schone lei|quid pro quo=something for something~voor wat, hoort wat|pro bono=for the public good~voor het algemeen welzijn|in flagrante=caught in the act~op heterdaad|per se=in itself~op zichzelf|ad infinitum=without end~tot in het oneindige`],
+[7,'',`Who created %?~Wie bedacht %?`,`@ created %.~@ bedacht %.`,`Tintin~Kuifje=Hergé|the Smurfs~de Smurfen=Peyo|Lucky Luke=Morris|Gaston~Guust Flater=André Franquin|Spike and Suzy~Suske en Wiske=Willy Vandersteen|Miffy~Nijntje=Dick Bruna|Pippi Longstocking~Pippi Langkous=Astrid Lindgren|Peter Rabbit~Pieter Konijn=Beatrix Potter|Winnie the Pooh~Winnie de Poeh=A.A. Milne|Peter Pan=J.M. Barrie|Alice in Wonderland=Lewis Carroll|Matilda=Roald Dahl|the lion Aslan~de leeuw Aslan=C.S. Lewis|Long John Silver=Robert Louis Stevenson|Captain Nemo~kapitein Nemo=Jules Verne|Sherlock Holmes=Arthur Conan Doyle|Hercule Poirot=Agatha Christie|Inspector Maigret~commissaris Maigret=Georges Simenon|Philip Marlowe=Raymond Chandler|James Bond=Ian Fleming|Lisbeth Salander=Stieg Larsson`],
+[8,'',`Which country does the car brand % come from?~Uit welk land komt het automerk %?`,`The car brand % comes from @.~Het automerk % komt uit @.`,`Seat=Spain~Spanje|Peugeot=France~Frankrijk|Alfa Romeo=Italy~Italië|Opel=Germany~Duitsland|Lotus=Great Britain~Groot-Brittannië|Saab=Sweden~Zweden|Dacia=Romania~Roemenië|Lada=Russia~Rusland|Buick=the United States~de Verenigde Staten|Holden=Australia~Australië|Mahindra=India|VinFast=Vietnam|BYD=China|Hyundai=South Korea~Zuid-Korea|Subaru=Japan`],
+[8,'h',`Who is credited with inventing %?~Wie geldt als de uitvinder van %?`,`@ gets the credit for %.~@ krijgt de eer voor %.`,`movable-type printing in Europe~de boekdrukkunst in Europa=Johannes Gutenberg|the lightning rod~de bliksemafleider=Benjamin Franklin|the hot-air balloon~de heteluchtballon=the Montgolfier brothers~de broers Montgolfier|the electric battery~de elektrische batterij=Alessandro Volta|the safety lift~de veilige lift=Elisha Otis|the revolver~de revolver=Samuel Colt|the telephone~de telefoon=Alexander Graham Bell|the phonograph~de fonograaf=Thomas Edison|the induction motor~de inductiemotor=Nikola Tesla|the air-filled bicycle tyre~de luchtband voor fietsen=John Boyd Dunlop|the cinematograph~de cinematograaf=the Lumière brothers~de broers Lumière|the X-ray image~de röntgenfoto=Wilhelm Röntgen|wireless telegraphy~de draadloze telegrafie=Guglielmo Marconi|Bakelite~bakeliet=Leo Baekeland|the modern ballpoint pen~de moderne balpen=László Bíró|the bagless vacuum cleaner~de zakloze stofzuiger=James Dyson`],
+[8,'',`Which brand used the slogan "%"?~Welk merk gebruikte de slogan "%"?`,`"%" is a slogan of @.~"%" is een slogan van @.`,`Just do it=Nike|Impossible is nothing=Adidas|Think different=Apple|Connecting people=Nokia|Vorsprung durch Technik=Audi|The ultimate driving machine=BMW|Because you're worth it~Omdat je het waard bent=L'Oréal|A diamond is forever=De Beers|Have a break=KitKat|Melts in your mouth, not in your hands=M&M's|Open happiness=Coca-Cola|I'm lovin' it=McDonald's|Finger lickin' good=KFC|Eat fresh=Subway`],
+[9,'',`What kind of animal is a %?~Wat voor dier is een %?`,`A % is a kind of @.~Een % is een soort @.`,`capybara~capibara=rodent~knaagdier|wombat=marsupial~buideldier|bonobo=primate~primaat|hoopoe~hop=bird~vogel|gecko~gekko=reptile~reptiel|newt~salamander=amphibian~amfibie|manta ray~mantarog=fish~vis|cuttlefish~zeekat=mollusc~weekdier|mantis shrimp~bidsprinkhaankreeft=crustacean~schaaldier|sea urchin~zee-egel=echinoderm~stekelhuidige|tarantula~vogelspin=arachnid~spinachtige|cicada~cicade=insect`],
+[9,'h',`Which animal has the scientific name %?~Welk dier heeft de wetenschappelijke naam %?`,`The scientific name % belongs to the @.~De wetenschappelijke naam % hoort bij: @.`,`Canis lupus=wolf|Vulpes vulpes=red fox~vos|Meles meles=badger~das|Lutra lutra=otter|Erinaceus europaeus=hedgehog~egel|Ursus arctos=brown bear~bruine beer|Ailuropoda melanoleuca=giant panda~reuzenpanda|Panthera leo=lion~leeuw|Felis catus=cat~kat|Equus caballus=horse~paard|Bos taurus=cow~koe|Sus scrofa=wild boar~wild zwijn|Rangifer tarandus=reindeer~rendier|Loxodonta africana=African elephant~Afrikaanse olifant|Balaenoptera musculus=blue whale~blauwe vinvis|Cygnus olor=mute swan~knobbelzwaan|Gallus gallus=chicken~kip|Passer domesticus=house sparrow~huismus|Apis mellifera=honey bee~honingbij`],
+[9,'',`Which animal is a national symbol of %?~Welk dier is een nationaal symbool van %?`,`% has the @ as a national symbol.~Een nationaal symbool van % is de @.`,`Canada=beaver~bever|the United States~de Verenigde Staten=bald eagle~Amerikaanse zeearend|Mexico=golden eagle~steenarend|Peru=vicuña|France~Frankrijk=rooster~haan|Spain~Spanje=bull~stier|Finland=brown bear~bruine beer|India=Bengal tiger~Bengaalse tijger|Thailand=elephant~olifant|China=giant panda~reuzenpanda|Australia~Australië=red kangaroo~rode kangoeroe|New Zealand~Nieuw-Zeeland=kiwi|South Africa~Zuid-Afrika=springbok`],
 ];
-{const cap=s=>s[0].toUpperCase()+s.slice(1),fill=(t,a,b)=>cap(t.split('%').join(a).split('@').join(b)),tf=[];let count=0;
-for(const [c,q,fact,rows] of T){const R=rows.split('|').map(r=>r.split('=')),A=[...new Set(R.map(r=>r[1]))];
-  R.forEach(([a,b],i)=>{const at=A.indexOf(b),w=[];for(const d of i%2?[1,-2,3,-1,2,-3]:[-1,2,-3,1,-2,3]){const x=A[(at+d+A.length*2)%A.length];if(x!==b&&!w.includes(x)&&w.length<3)w.push(x)}
-    Q.push([c,fill(q,a,b),cap(b),w.map(cap),fill(fact,a,b)]);
-    if(++count%8===3){const yes=tf.length%2===0;tf.push([5,fill(fact,a,yes?b:w[0]),yes?'True':'False',[yes?'False':'True'],yes?'That one is right.':fill(fact,a,b)])}})}
-Q.push(...tf)}
-const CH=['Name 8 beer brands','Name 6 James Bond films','Name 8 countries in Africa','Name 7 pizza toppings, no repeats','Name 6 animals beginning with C','Name 6 bands with a colour or an animal in the name','Name 7 songs with a girl\'s name in the title','Name 6 things you would find behind this bar','Name 7 US states','Name 6 films with a number in the title','Name 6 Pixar films','Name 8 capital cities in Europe','Name 6 sports played with a ball','Say the alphabet backwards from M to A','Name 7 things people lose on a night out','Name 6 cartoon characters who wear a hat','Name 7 cocktails','Name 6 Olympic sports in the winter games','Name 8 car brands','Name 6 one-word film titles','Name 7 kinds of cheese','Name 6 musicals','Name 8 things that are always yellow','Name 7 countries that end in -land','Name 7 dog breeds','Name 6 types of pasta','Name 8 things in a kitchen drawer','Name 6 Disney villains','Name 7 superheroes','Name 6 languages with more than 50 million speakers','Name 7 fast food chains','Name 6 famous Belgians','Name 8 elements from the periodic table','Name 7 words that rhyme with beer'];
+const Q=[];
+{const two=s=>{const[a,b]=s.split('~');return[a,b??a]},cap=s=>s[0].toUpperCase()+s.slice(1),up=s=>s.split('~').map(cap).join('~');
+for(const l of ONE.split('\n')){const[c,h,q,a,w,n]=l.split('|'),[qe,qn]=two(q);
+  if(c==='5'){const[ne,nn]=two(w);Q.push([5,qe,a==='T'?'True~Waar':'False~Onwaar',[a==='T'?'False~Onwaar':'True~Waar'],ne,qn,nn,h])}
+  else{const[ne,nn]=two(n);Q.push([+c,qe,a,w.split('/'),ne,qn,nn,h])}}
+for(const[c,h,q,f,rows]of T){const R=rows.split('|').map(r=>r.split('=')),A=[...new Set(R.map(r=>r[1]))],[qe,qn]=two(q),[fe,fn]=two(f);
+  R.forEach(([a,b],i)=>{const at=A.indexOf(b),w=[],[ae,an]=two(a),[be,bn]=two(b),fill=(t,x,y)=>cap(t.split('%').join(x).split('@').join(y));
+    for(const d of i%2?[1,-2,3,-1,2,-3]:[-1,2,-3,1,-2,3]){const x=A[(at+d+A.length*2)%A.length];if(x!==b&&!w.includes(x)&&w.length<3)w.push(x)}
+    Q.push([c,fill(qe,ae,be),up(b),w.map(up),fill(fe,ae,be),fill(qn,an,bn),fill(fn,an,bn),h])})}}
+const CH=['Name 7 Belgian beers~Noem 7 Belgische bieren','Name 6 rivers~Noem 6 rivieren','Name 7 films from the 1990s~Noem 7 films uit de jaren 90','Name 8 vegetables that are not green~Noem 8 groenten die niet groen zijn','Name 6 words that rhyme with bar~Noem 6 woorden die rijmen op bar','Count backwards from 50 in threes to 20~Tel per drie terug van 50 tot 20','Name 7 capitals outside Europe~Noem 7 hoofdsteden buiten Europa','Name 6 famous painters~Noem 6 beroemde schilders','Name 8 things you take to the beach~Noem 8 dingen die je meeneemt naar het strand','Name 6 animals that live in the sea~Noem 6 dieren die in de zee leven','Name 7 board games~Noem 7 bordspellen','Name 6 British bands~Noem 6 Britse bands','Name 5 cyclists~Noem 5 wielrenners','Name 7 kinds of fish~Noem 7 soorten vis','Name 6 inventions from the last 50 years~Noem 6 uitvindingen van de laatste 50 jaar','Name 8 clothing brands~Noem 8 kledingmerken','Name 6 fictional detectives~Noem 6 fictieve detectives','Name 7 countries with a coast on the Mediterranean~Noem 7 landen aan de Middellandse Zee','Say good evening in 5 languages~Zeg goedenavond in 5 talen','Name 6 kings or queens~Noem 6 koningen of koninginnen','Name 8 body parts below the waist~Noem 8 lichaamsdelen onder de taille','Name 7 sandwich fillings~Noem 7 soorten beleg','Name 6 songs with a colour in the title~Noem 6 liedjes met een kleur in de titel','Name 7 Canadian cities~Noem 7 Canadese steden'];
 const NAMES=['The Regulars','The Lightweights','Last Orders','The Barflies','Happy Hour','Loose Change','Pint Sized','Dry January'];
 const BEER=['#f2b01e','#3a1a10','#d9601a','#f6dc6a','#b8322a','#a9793a','#f3e3b0','#7a3b78'],LIGHT=[1,4,7];
-const app=document.getElementById('app'),KEY='full-pint-v1';
+const app=document.getElementById('app'),KEY='full-pint-v2';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// English with the Dutch underneath
+const bi=s=>{const[a,b]=String(s).split('~');return esc(a)+(b&&b!==a?`<span class="nl" lang="nl">${esc(b)}</span>`:'')};
+const ask2=d=>`${d[7]?'<span class="hard">Hard</span>':''}<h2>${esc(d[1])}</h2><p class="nl" lang="nl">${esc(d[5])}</p>`;
+const note2=d=>`<p class="note">${esc(d[4])}<span class="nl" lang="nl">${esc(d[6])}</span></p>`;
+const ch2=c=>{const[a,b]=String(c||'').split('~');return `<h2>${esc(a)}</h2><p class="nl" lang="nl">${esc(b||'')}</p>`};
 const fresh=()=>({v:'setup',teams:NAMES.slice(0,2).map(n=>({n,s:0})),goal:7,turn:0,used:[],usedCh:[],q:null,ch:null,prev:null});
 let S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -2673,11 +2541,11 @@ ${S.teams.map((t,i)=>`<div class="row"><input id="t${i}" data-i="${i}" maxlength
 ${S.teams.length<8?'<button data-a="add">Add a player or team</button>':''}
 <div class="row pick">${[[5,'Quick: 5'],[7,'Normal: 7'],[10,'Long: 10']].map(([g,l])=>`<button data-a="goal" data-n="${g}" aria-pressed="${S.goal===g}">${l}</button>`).join('')}</div>
 <button class="go" data-a="start">Start the game</button><button class="text" data-m="home">Back</button></main>`,
-pick:()=>shelf()+`<main><h2>${nm(S.turn)} picks for the table</h2><div class="grid">${CATS.map((c,i)=>`<button data-a="cat" data-n="${i}">${c}</button>`).join('')}<button class="wide" data-a="chal">Table challenge, worth 2 points</button></div>${foot()}</main>`,
-q:()=>{const q=S.q,d=Q[q.i],done=q.done,b=q.buzz;return (done?shelf():'')+`<main><p aria-live="polite">${done?(q.won==null?'Nobody got it':nm(q.won)+' got it first: +1'):b!=null?'<strong>'+nm(b)+' buzzed!</strong> Tap your answer':q.miss.length?'Wrong! Still open, buzz in':'Read it out. First to buzz gets to guess'}</p><h2>${esc(d[1])}</h2>
-<div class="opts ${!done&&b==null?'wait':''}">${q.o.map((o,i)=>`<button data-a="ans" data-n="${i}" class="${q.miss.includes(i)?'no':done&&o===d[2]?'yes':''}" ${done||b==null||q.miss.includes(i)?'disabled':''}>${esc(o)}</button>`).join('')}</div>
-${done?`<p class="note">${esc(d[4])}</p><button class="go" data-a="next">${S.teams.some(t=>t.s>=S.goal)?'That fills the glass!':'Next question'}</button>`:b==null?pads('buzz',q.out)+'<button data-a="pass">Nobody knows, show the answer</button>':''}${foot()}</main>`},
-ch:()=>{const c=S.ch;return `<main><p>Everyone at once. First to do it out loud wins 2 points.</p><h2>${CH[c.i]}</h2><div class="clock" id="clock" role="timer">30</div>
+pick:()=>shelf()+`<main><h2>${nm(S.turn)} picks for the table</h2><div class="grid">${CATS.map((c,i)=>`<button data-a="cat" data-n="${i}">${bi(c)}</button>`).join('')}<button class="wide" data-a="chal">Table challenge, worth 2 points</button></div>${foot()}</main>`,
+q:()=>{const q=S.q,d=Q[q.i],done=q.done,b=q.buzz;return (done?shelf():'')+`<main><p aria-live="polite">${done?(q.won==null?'Nobody got it':nm(q.won)+' got it first: +1'):b!=null?'<strong>'+nm(b)+' buzzed!</strong> Tap your answer':q.miss.length?'Wrong! Still open, buzz in':'Read it out. First to buzz gets to guess'}</p>${ask2(d)}
+<div class="opts ${!done&&b==null?'wait':''}">${q.o.map((o,i)=>`<button data-a="ans" data-n="${i}" class="${q.miss.includes(i)?'no':done&&o===d[2]?'yes':''}" ${done||b==null||q.miss.includes(i)?'disabled':''}>${bi(o)}</button>`).join('')}</div>
+${done?`${note2(d)}<button class="go" data-a="next">${S.teams.some(t=>t.s>=S.goal)?'That fills the glass!':'Next question'}</button>`:b==null?pads('buzz',q.out)+'<button data-a="pass">Nobody knows, show the answer</button>':''}${foot()}</main>`},
+ch:()=>{const c=S.ch;return `<main><p>Everyone at once. First to do it out loud wins 2 points.</p>${ch2(CH[c.i])}<div class="clock" id="clock" role="timer">30</div>
 ${c.end?'<p>Who did it first?</p>'+pads('win')+'<button data-a="lose">Nobody did it</button>':'<button class="go" data-a="clock">Start the clock</button>'}${foot()}</main>`},
 end:()=>shelf()+`<main><h1>Full pint for ${nm(S.turnWon)}!</h1><p>First to ${S.goal} points. Rematch?</p><button class="go" data-a="again">Play again, same players</button><button data-a="new">Change players</button>${foot()}</main>`};
 const foot=()=>`<div class="foot">${S.prev?'<button class="text" data-a="undo">Undo</button>':'<span></span>'}${S.v==='end'?'':'<button class="text" data-a="new">End game</button>'}</div>`;
@@ -2692,7 +2560,7 @@ const acts={
 add(){const n=NAMES.find(x=>!S.teams.some(t=>t.n===x))||'Player '+(S.teams.length+1);S.teams.push({n,s:0})},
 del(n){S.teams.splice(n,1)},goal(n){S.goal=n},
 start(){S.teams.forEach((t,i)=>t.n=t.n.trim()||'Player '+(i+1));reset();S.v='pick'},
-cat(n){const i=take(Q.length,'used',i=>Q[i][0]===n),d=Q[i];S.q={i,o:n===5?['True','False']:mix([d[2],...d[3]]),miss:[],out:[],buzz:null,done:false,won:null};S.v='q'},
+cat(n){const i=take(Q.length,'used',i=>Q[i][0]===n),d=Q[i];S.q={i,o:n===5?['True~Waar','False~Onwaar']:mix([d[2],...d[3]]),miss:[],out:[],buzz:null,done:false,won:null};S.v='q'},
 chal(){S.ch={i:take(CH.length,'usedCh',()=>true),end:0};S.v='ch'},
 clock(){S.ch.end=Date.now()+30000},
 win(n){score(n,2);next();S.turn=n},lose:next,
@@ -2713,7 +2581,7 @@ app.addEventListener('input',e=>{if(e.target.dataset.i){S.teams[e.target.dataset
 
 /* ---- Own-phone mode. The host's phone runs the game and shares its state (G) through
    room presence; every other phone shares only its name, its answer and its category pick. */
-const MK='full-pint-many-v1',QT=25e3,SHOW=8e3;
+const MK='full-pint-many-v2',QT=25e3,SHOW=8e3;
 const urlCode=(new URLSearchParams(location.search).get('t')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
 const guestTab=new URLSearchParams(location.search).has('new'); // ?t=CODE&new ignores what this browser saved, to add a second player
 let mode='home',room=null,msg='',typed='',peers=[],me={id:Math.random().toString(36).slice(2,12),n:'',on:false,host:false,code:''},G=null,H={used:[],usedCh:[]},until=0,mine=null,seen='',seenEnd=0;
@@ -2728,7 +2596,7 @@ const go=(v,ms)=>{G.v=v;until=ms?Date.now()+ms:0;share()};
 const advance=()=>{const t=Math.max(...G.pl.map(p=>p.s)),w=G.pl.filter(p=>p.s===t);if(t>=G.goal&&w.length===1){G.won=w[0].id;go('end')}else go('pick')};
 const ask=k=>{G.r++;G.won=null;G.got=[];G.ok=[];
   const T=S;S=H;let i;if(k===10)i=take(CH.length,'usedCh',()=>true);else i=take(Q.length,'used',x=>Q[x][0]===k);S=T;
-  G.i=i;if(k===10)go('ch');else{G.o=k===5?(Q[i][2]==='True'?[0,1]:[1,0]):mix([0,1,2,3]);go('q',QT+1000)}};
+  G.i=i;if(k===10)go('ch');else{G.o=k===5?(Q[i][2][0]==='T'?[0,1]:[1,0]):mix([0,1,2,3]);go('q',QT+1000)}};
 // Everyone gets one guess. Scores are only added at the reveal: 1 point for everyone who is right.
 const reveal=()=>{G.ok.forEach(id=>{const p=G.pl.find(x=>x.id===id);if(p)p.s++});G.won=G.ok[0]??null;if(G.won)G.pick=G.won;go('show',SHOW)};
 const allIn=()=>{const h=here();return G.pl.every(x=>!h.has(x.id)||G.got.includes(x.id))};
@@ -2745,17 +2613,17 @@ const mshelf=(g,hi)=>`<div class="shelf">${g.pl.map((p,i)=>`<div class="${!hi||[
 const bye=()=>`<div class="foot"><span></span><button class="text" data-m="leave">${me.host?'End game':'Leave game'}</button></div>`;
 const heads=()=>`<div class="shelf big">${[.75,.5,.9,.6].map((f,i)=>`<div class="on">${glass(i,f)}</div>`).join('')}</div>`;
 const many=()=>{
-  if(mode==='home')return heads()+`<main><h1>First to a full pint</h1><p>Pub trivia. Everyone answers every question. Every right answer fills your glass a bit more.</p><button class="go" data-m="many">Everyone on their own phone</button><button data-m="one">One phone in the middle</button><p style="font-size:13px;text-align:center">Version 7</p></main>`;
+  if(mode==='home')return heads()+`<main><h1>First to a full pint</h1><p>Pub trivia. Everyone answers every question. Every right answer fills your glass a bit more.</p><button class="go" data-m="many">Everyone on their own phone</button><button data-m="one">One phone in the middle</button><p style="font-size:13px;text-align:center">Version 8</p></main>`;
   const g=game(),nameBox=`<input id="myname" maxlength="18" autocomplete="off" placeholder="Your name" aria-label="Your name" value="${esc(me.n)}">`;
   if(!me.on)return heads()+`<main><h2>${urlCode?'Join table '+urlCode:'Who are you?'}</h2>${nameBox}${msg?`<p>${esc(msg)}</p>`:''}${urlCode?'<button class="go" data-m="join">Join the table</button>':`<button class="go" data-m="host">Host a game</button><div class="row"><input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="Table code" aria-label="Table code" value="${esc(typed)}"><button data-m="join">Join</button></div>`}<button class="text" data-m="${urlCode?'host':'home'}">${urlCode?'Host a new game instead':'Back'}</button></main>`;
   if(!g)return heads()+`<main><h2>Finding table ${esc(me.code)}…</h2><p>${esc(msg||'Keep this page open. The game appears by itself.')}</p>${bye()}</main>`;
   const inn=g.pl.some(p=>p.id===me.id),mk=JSON.stringify([g.gid,g.r]),my=mine?.k===mk?mine.o:null,got=g.got?.includes(me.id),ok=Array.isArray(g.ok)?g.ok:[];
   if(g.v==='lobby')return mshelf(g)+`<main><h2>${g.pl.length} at the table</h2>${me.host?`<div class="qr">${qrSvg()}</div><p class="code">${me.code}</p><p>Scan to join, or send the link.${msg?' '+esc(msg):''}</p><button data-m="invite">Send the link</button><div class="row pick">${[[5,'Quick: 5'],[10,'Normal: 10'],[20,'Long: 20']].map(([n,l])=>`<button data-m="goal" data-n="${n}" aria-pressed="${g.goal===n}">${l}</button>`).join('')}</div><button class="go" data-m="start" ${g.pl.length<2?'disabled':''}>${g.pl.length<2?'Waiting for players':'Start the game'}</button><p>Keep this phone awake: it runs the game.</p>`:'<p>Waiting for the host to start.</p>'}${bye()}</main>`;
-  if(g.v==='pick'){const can=me.host||g.pick===me.id;return mshelf(g,g.pick)+`<main><h2>${g.pick===me.id?'Your pick':who(g,g.pick)+' picks next'}</h2>${can?`${g.pick===me.id?'':'<p>As host you can pick for them.</p>'}<div class="grid">${CATS.map((c,i)=>`<button data-m="cat" data-n="${i}">${c}</button>`).join('')}<button class="wide" data-m="cat" data-n="10">Table challenge, worth 2 points</button></div>`:'<p>Get ready. The question lands on every phone at once.</p>'}${bye()}</main>`}
-  if(g.v==='ch')return `<main><p>Everyone at once. First to do it out loud wins 2 points.</p><h2>${CH[g.i]||''}</h2><div class="clock" id="mclock" role="timer">30</div>${me.host?`<p>Host, who did it first?</p><div class="pads">${g.pl.map((p,i)=>`<button data-m="award" data-n="${i}" style="background:${BEER[i%8]};color:${LIGHT.includes(i%8)?'#fff6e4':'#2c0810'}"><span>${esc(p.n)}</span></button>`).join('')}</div><button data-m="none">Nobody did it</button>`:'<p>The host decides who was first.</p>'}${bye()}</main>`;
+  if(g.v==='pick'){const can=me.host||g.pick===me.id;return mshelf(g,g.pick)+`<main><h2>${g.pick===me.id?'Your pick':who(g,g.pick)+' picks next'}</h2>${can?`${g.pick===me.id?'':'<p>As host you can pick for them.</p>'}<div class="grid">${CATS.map((c,i)=>`<button data-m="cat" data-n="${i}">${bi(c)}</button>`).join('')}<button class="wide" data-m="cat" data-n="10">Table challenge, worth 2 points</button></div>`:'<p>Get ready. The question lands on every phone at once.</p>'}${bye()}</main>`}
+  if(g.v==='ch')return `<main><p>Everyone at once. First to do it out loud wins 2 points.</p>${ch2(CH[g.i])}<div class="clock" id="mclock" role="timer">30</div>${me.host?`<p>Host, who did it first?</p><div class="pads">${g.pl.map((p,i)=>`<button data-m="award" data-n="${i}" style="background:${BEER[i%8]};color:${LIGHT.includes(i%8)?'#fff6e4':'#2c0810'}"><span>${esc(p.n)}</span></button>`).join('')}</div><button data-m="none">Nobody did it</button>`:'<p>The host decides who was first.</p>'}${bye()}</main>`;
   if(g.v==='end')return mshelf(g,g.won)+`<main><h1>Full pint for ${g.won===me.id?'you':who(g,g.won)}!</h1><p>First to ${+g.goal||15} points.</p>${me.host?'<button class="go" data-m="again">Play again</button>':'<p>Waiting for the host to start a rematch.</p>'}${bye()}</main>`;
   const d=Q[g.i];if(!d||!Array.isArray(g.o))return '<main></main>';const base=[d[2],...d[3]],show=g.v==='show';
-  return (show?mshelf(g,ok):'')+`<main><div class="top"><p aria-live="polite">${show?`<strong>${ok.includes(me.id)?'Right: +1':my!=null||got?'Wrong this time':inn?'Too slow this time':'Next one is yours'}</strong>`:!inn?'You join from the next question':my!=null||got?`Locked in. ${(g.got||[]).length} of ${g.pl.length} have answered`:'Everyone answers. One guess each'}</p>${show?'':'<span class="left" id="left" role="timer"></span>'}</div><h2>${esc(d[1])}</h2><div class="opts wait">${g.o.map((b,i)=>`<button data-m="ans" data-n="${i}" class="${show&&b===0?'yes':my===i?(show?'no':'mine'):''}" ${show||my!=null||got||!inn?'disabled':''}>${esc(base[b])}</button>`).join('')}</div>${show?`<p>${ok.length?'Got it: '+ok.map(x=>x===me.id?'you':who(g,x)).join(', '):'Nobody got it.'}</p><p class="note">${esc(d[4])}</p>${me.host?'<button class="go" data-m="next">Next</button>':''}`:''}${bye()}</main>`};
+  return (show?mshelf(g,ok):'')+`<main><div class="top"><p aria-live="polite">${show?`<strong>${ok.includes(me.id)?'Right: +1':my!=null||got?'Wrong this time':inn?'Too slow this time':'Next one is yours'}</strong>`:!inn?'You join from the next question':my!=null||got?`Locked in. ${(g.got||[]).length} of ${g.pl.length} have answered`:'Everyone answers. One guess each'}</p>${show?'':'<span class="left" id="left" role="timer"></span>'}</div>${ask2(d)}<div class="opts wait">${g.o.map((b,i)=>`<button data-m="ans" data-n="${i}" class="${show&&b===0?'yes':my===i?(show?'no':'mine'):''}" ${show||my!=null||got||!inn?'disabled':''}>${bi(base[b])}</button>`).join('')}</div>${show?`<p>${ok.length?'Got it: '+ok.map(x=>x===me.id?'you':who(g,x)).join(', '):'Nobody got it.'}</p>${note2(d)}${me.host?'<button class="go" data-m="next">Next</button>':''}`:''}${bye()}</main>`};
 const joinUrl=()=>location.href.split(/[?#]/)[0]+'?t='+me.code;
 const qrSvg=()=>{const q=qrcode(0,'M');q.addData(joinUrl());q.make();return q.createSvgTag({cellSize:4,margin:4,scalable:true})};
 const newGame=()=>{G={gid:Date.now(),v:'lobby',r:0,i:0,o:[],won:null,got:[],ok:[],pick:me.id,goal:10,pl:[]};add(me.id,me.n)};
@@ -2801,7 +2669,7 @@ const relay=(full,listen,onText,onUp)=>{
   open();
   return{up:()=>up,open:()=>{wait=1000;open()},send:(topic,text)=>{if(up&&ws?.readyState===1)ws.send(pack(0x30,[...str(topic),...enc.encode(text)]))},close:()=>{dead=true;clearTimeout(timer);clearTimeout(guard);clearInterval(beat);try{ws?.close()}catch{}}}};
 const openRoom=(code,host,onPeers,onNote)=>{
-  const base='full-pint-quiz/6/'+code,id=Math.random().toString(36).slice(2,12),all=new Map([['self',{}]]),lines=new Map(),born=Date.now();
+  const base='full-pint-quiz/8/'+code,id=Math.random().toString(36).slice(2,12),all=new Map([['self',{}]]),lines=new Map(),born=Date.now();
   let n=0,hostN=0,heard=0,dead=false,hid=0,last=Date.now(),queued=false;
   const fire=()=>onPeers([...all].map(([p,x])=>({peer:p,presence:x,sameTab:p==='self',isMe:p==='self'})));
   const out=x=>{n=Math.max(n+1,Date.now());const t=JSON.stringify({id,n,...x});for(const l of links)l.send(base+(host?'/h':'/g'),t)};

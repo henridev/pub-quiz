@@ -1,7 +1,7 @@
 # First to a full pint
 
-A live pub quiz. Everyone answers on their own phone and everyone who is right scores.
+A live pub quiz in English with Dutch underneath. Everyone answers on their own phone and every right answer scores a point.
 
 Play: https://henridev.github.io/pub-quiz/
 
-It is one file, `index.html`. Hand-written questions are in the `Q` array, table-based ones in `T` and table challenges in `CH`. Phones connect through the free public MQTT relays.
+It is one file, `index.html`. Single questions are in `ONE`, table-based ones in `T` and table challenges in `CH`, all written as `English~Dutch`. Phones connect through free public MQTT relays.
